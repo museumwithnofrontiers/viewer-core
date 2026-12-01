@@ -1,6 +1,6 @@
 {
   "name": "@museumwnf/viewer-core",
-  "version": "2.23.1",
+  "version": "2.24.1",
   "description": "Application engine for MWNF websites: turns a dataset.config.js into a mounted Vue application.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE.md",
@@ -42,10 +42,15 @@
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.10",
     "@vue/test-utils": "^2.5.1",
-    "jsdom": "^30.1.3",
-    "vite": "^8.3.5",
+    "jsdom": "^31.0.0",
+    "vite": "^8.3.6",
     "vitest": "^5.1.0",
-    "vue": "^3.5.44",
+    "vue": "^3.5.46",
     "vue-router": "^5.4.0"
+  },
+  "overrides": {
+    "glob": "^14.0.7",
+    "editorconfig": "^4.0.2",
+    "minimatch": "^11.0.10"
   }
 }

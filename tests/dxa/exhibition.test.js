@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
-import { beforeAll, describe, expect, it } from 'vitest'
-import { loadEntities } from '../../src/index.js'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { isSiteTimeline, loadEntities } from '../../src/index.js'
 import { entityRef } from '../../src/composables/useEntities.js'
 import { useLegacyCountryCodes } from '../../src/dxa/countryCodes.js'
 import { useExhibitionCollection } from '../../src/dxa/exhibition/useExhibitionCollection.js'
@@ -168,6 +168,62 @@ describe('useExhibitionTimeline', () => {
     const data = makeData({ has_timeline: true, has_country_timeline: false })
     const timeline = useExhibitionTimeline(data, useExhibitionCollection(data))
     expect(timeline.timelineEvents.findEvents({}).map((e) => e.id)).toEqual(['ev6', 'ev5'])
+  })
+
+  // A site built from the inventory's own data (inventory-app#2727) says
+  // which chronology it shows in its config; the package's flags are then
+  // not read.
+  describe("the site's own choice, `exhibition.timeline` in its config", () => {
+    const withChoice = (timeline, flags) => {
+      setSiteConfig({ exhibition: { timeline } })
+      const data = makeData(flags)
+      return useExhibitionTimeline(data, useExhibitionCollection(data))
+    }
+    afterEach(() => setSiteConfig({}))
+
+    it("'site' shows the site's own chronology, whatever the package's flags", () => {
+      const timeline = withChoice('site', { has_timeline: false, has_country_timeline: true })
+      expect(timeline.hasTimeline.value).toBe(true)
+      expect(timeline.usesLocalTimeline.value).toBe(true)
+      expect(timeline.timelineEvents.findEvents({}).map((e) => e.id)).toEqual(['ev6', 'ev5'])
+    })
+
+    it("'country' shows the worldwide merge", () => {
+      const timeline = withChoice('country', { has_timeline: true, has_country_timeline: false })
+      expect(timeline.hasTimeline.value).toBe(true)
+      expect(timeline.usesLocalTimeline.value).toBe(false)
+    })
+
+    it('false offers no Timeline section', () => {
+      const timeline = withChoice(false, { has_timeline: true, has_country_timeline: true })
+      expect(timeline.hasTimeline.value).toBe(false)
+    })
+  })
+})
+
+describe('a package built from the inventory\'s own data (inventory-app#2727)', () => {
+  it("keys a tag facet on the tag's own id when the tag has no legacy id", () => {
+    const saved = tags.value
+    tags.value = [...saved, { id: 't-lamp', category: 'type', label: 'Lamp' }]
+    const savedItem = items.value[1]
+    items.value = [items.value[0], { ...savedItem, tag_ids: ['t-lamp'] }]
+    try {
+      const collection = useExhibitionCollection(makeData())
+      expect(collection.FACETS.type.values(items.value[0])).toEqual(['42'])
+      expect(collection.FACETS.type.values(items.value[1])).toEqual(['t-lamp'])
+      expect(collection.tagLabelForLegacy('t-lamp')).toBe('Lamp')
+      expect(collection.tagLabelForLegacy('42')).toBe('Bowl')
+    } finally {
+      tags.value = saved
+      items.value = [items.value[0], savedItem]
+    }
+  })
+
+  it("reads a `source: 'site'` timeline row as the site's own chronology", () => {
+    expect(isSiteTimeline({ source: 'site' })).toBe(true)
+    expect(isSiteTimeline({ source: 'thg_local' })).toBe(true)
+    expect(isSiteTimeline({ source: 'mwnf3' })).toBe(false)
+    expect(isSiteTimeline(null)).toBe(false)
   })
 })
 

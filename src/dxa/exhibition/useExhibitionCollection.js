@@ -39,8 +39,12 @@ export function useExhibitionCollection(data, config = {}) {
   // `countryIdForCode`), the legacy tag id for a facet: the values legacy's
   // URLs carried, so a link shared then still resolves now.
 
+  // A tag a package built from the inventory's own data ships has no legacy
+  // id (inventory-app#2727): its facet value is the tag's own id.
+  const tagKey = (tag) => tag.legacy_tag_id ?? tag.id
+
   function tagLabelForLegacy(legacyId) {
-    return (tags.value ?? []).find((t) => t.legacy_tag_id === legacyId)?.label ?? legacyId
+    return (tags.value ?? []).find((t) => tagKey(t) === legacyId)?.label ?? legacyId
   }
 
   /**
@@ -61,7 +65,7 @@ export function useExhibitionCollection(data, config = {}) {
             (item.tag_ids ?? [])
               .map((id) => tagById.value.get(id))
               .filter((tag) => tag && tag.category === category)
-              .map((tag) => tag.legacy_tag_id),
+              .map(tagKey),
           label: tagLabelForLegacy,
           capitalize: true,
         },

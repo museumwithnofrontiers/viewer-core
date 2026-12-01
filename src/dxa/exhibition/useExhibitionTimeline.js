@@ -1,6 +1,7 @@
 import { computed } from 'vue'
 import { eraLabel, roundOutward, yearBucketsFromRange } from '../../catalogue/dates.js'
-import { useTimelineEvents } from '../../catalogue/timeline.js'
+import { isSiteTimeline, useTimelineEvents } from '../../catalogue/timeline.js'
+import { useSiteConfig } from '../../siteConfig.js'
 import { PAGE_SIZE } from '../shared.js'
 
 export { eraLabel, roundOutward }
@@ -35,13 +36,21 @@ export function useExhibitionTimeline(data, collection, config = {}) {
   // possibly with no `thg_local` row at all. The flags gate NAVIGATION, not
   // data.
   const localTimeline = computed(
-    () => (timelines.value ?? []).find((t) => t.source === 'thg_local') ?? null,
+    () => (timelines.value ?? []).find(isSiteTimeline) ?? null,
   )
 
+  // A site built from the inventory's own data says which chronology it
+  // shows in its own config (`exhibitionConfig({ timeline })`: 'site',
+  // 'country' or false); a legacy site's package says it in the exhibition
+  // record's two flags, read when the config is silent.
+  const siteChoice = () => useSiteConfig().exhibition?.timeline
+
   /** True when the Timeline section is the exhibition's own chronology. */
-  const usesLocalTimeline = computed(
-    () => !exhibition.value?.has_country_timeline && Boolean(localTimeline.value),
-  )
+  const usesLocalTimeline = computed(() => {
+    const choice = siteChoice()
+    if (choice !== undefined) return choice === 'site' && Boolean(localTimeline.value)
+    return !exhibition.value?.has_country_timeline && Boolean(localTimeline.value)
+  })
 
   /**
    * Whether this site offers a Timeline at all — the one flag every piece
@@ -53,9 +62,11 @@ export function useExhibitionTimeline(data, collection, config = {}) {
    * instance with both flags false still renders the page and its
    * introduction. Only the links into it are withheld.
    */
-  const hasTimeline = computed(
-    () => Boolean(exhibition.value?.has_timeline || exhibition.value?.has_country_timeline),
-  )
+  const hasTimeline = computed(() => {
+    const choice = siteChoice()
+    if (choice !== undefined) return choice === 'site' || choice === 'country'
+    return Boolean(exhibition.value?.has_timeline || exhibition.value?.has_country_timeline)
+  })
 
   const eventsTr = (id) => tr('timeline_events', id, defaultLang)
 

@@ -5,8 +5,9 @@ import { eraLabel, yearBucketsFromRange } from './dates.js'
 // The country chronology (`hcr` in legacy) is one merged, year-ordered list
 // per country, served by legacy `/v2/events` and reproduced identically on
 // every gallery and standalone site. An exhibition can instead carry its own
-// narrative chronology (`source: 'thg_local'` — legacy's `/thg/timeline`),
-// which has no country of its own and is never interleaved with the merge.
+// narrative chronology (`source: 'site'`, or legacy's `thg_local` — its
+// `/thg/timeline`), which has no country of its own and is never interleaved
+// with the merge.
 // Sharing History's Timeline additionally splits the merge by the exhibition
 // each event belongs to (`collection_id` on its timeline row, `null` for the
 // Permanent Collection). Every one of the seven websites' Timeline pages is
@@ -99,13 +100,22 @@ export function eventDateLabel(event, text, t) {
 }
 
 /**
+ * Whether a `timelines.json` row is the site's own narrative chronology:
+ * `source: 'site'`, as a package built from the inventory's own data writes
+ * it (inventory-app#2727), or legacy's `thg_local`.
+ */
+export function isSiteTimeline(row) {
+  return row?.source === 'site' || row?.source === 'thg_local'
+}
+
+/**
  * The engine of a Timeline results page, one implementation for the three
  * axes legacy split across separate endpoints:
  *
  * - `'country'` — the worldwide country merge (galleries, and the standalone
  *   sites that offer only this axis);
  * - `'local'` — an exhibition's own narrative chronology in place of the
- *   merge (the `thg_local` timeline row), no country picker;
+ *   merge (the {@link isSiteTimeline} row), no country picker;
  * - `'collection'` — the merge again, plus filtering by which exhibition an
  *   event's timeline is bound to (`null` = the Permanent Collection), for
  *   Sharing History's second axis.
@@ -135,7 +145,7 @@ export function useTimelineEvents({
   // out of the merge by `source` rather than by the country filter — on "all
   // countries" it would otherwise interleave into the worldwide list.
   const localTimeline = computed(
-    () => (timelines.value ?? []).find((row) => row.source === 'thg_local') ?? null,
+    () => (timelines.value ?? []).find(isSiteTimeline) ?? null,
   )
 
   const timelineById = computed(() => new Map((timelines.value ?? []).map((row) => [row.id, row])))

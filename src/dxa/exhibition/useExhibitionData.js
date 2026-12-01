@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import { mediaUrl } from '../../siteConfig.js'
+import { mediaUrl, useSiteConfig } from '../../siteConfig.js'
 import { useCatalogueData } from '../../composables/useCatalogueData.js'
 import { useDataPackage } from '../../composables/useDataPackage.js'
 import { byId, entityRef } from '../../composables/useEntities.js'
@@ -58,7 +58,14 @@ export function useExhibitionData(config = {}) {
   //
   // So is a partner the package says has no text in any language: it has no
   // name, and legacy lists no such partner, nor serves its page.
-  const hiddenPartnerIds = computed(() => new Set(exhibition.value?.hidden_partner_ids ?? []))
+  //
+  // The partners a site hides are its own choice: a site built from the
+  // inventory's own data lists them in its config
+  // (`exhibitionConfig({ hiddenPartners })`); a legacy site's package carries
+  // them on the exhibition record, read when the config is silent.
+  const hiddenPartnerIds = computed(() => new Set(
+    useSiteConfig().exhibition?.hiddenPartners ?? exhibition.value?.hidden_partner_ids ?? [],
+  ))
   function isHiddenPartner(partner) {
     if (Array.isArray(partner?.languages) && partner.languages.length === 0) return true
     return hiddenPartnerIds.value.has(partner?.id)
