@@ -1,3 +1,17 @@
+## 2.24.0 (2026-12-01)
+
+An exhibition site built from the inventory's own data (inventory-app#2727, plan step 4). Its package follows the same exhibition contract with no legacy key, and the site's own choices live in its config. Additive: a legacy site and its package read exactly as before.
+
+### Added
+
+- **`isSiteTimeline(row)`**: a `timelines.json` row with `source: 'site'` is the site's own chronology, as legacy's `thg_local` is. The exhibition timeline and `useTimelineEvents` read both.
+- **The site's own timeline choice**: `useExhibitionTimeline` reads `exhibition.timeline` from the site's config (`'site'`, `'country'` or `false`) before the package's `has_timeline`/`has_country_timeline`.
+- **The site's own hidden partners**: `useExhibitionData` reads `exhibition.hiddenPartners` from the site's config before the package's `hidden_partner_ids`.
+
+### Changed
+
+- **Tag facets** of an exhibition key on the tag's own `id` when it has no `legacy_tag_id`. A legacy tag still keys on its legacy id, so legacy links still resolve.
+
 ## 2.23.1 (2026-11-13)
 
 Two legacy addresses that stayed on legacy now go to the new Discover Islamic Art site. Pascal found the first on the Publications site.

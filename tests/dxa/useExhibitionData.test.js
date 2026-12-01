@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { createViewer, loadEntities } from '../../src/index.js'
+import { createViewer, loadEntities, useSiteConfig } from '../../src/index.js'
 import { useExhibitionData } from '../../src/dxa/exhibition/useExhibitionData.js'
 import { messages } from '../fixtures/messages.js'
 
@@ -37,6 +37,20 @@ describe('useExhibitionData', () => {
     expect(data.isHiddenPartner({ id: 'partner-fr-owner' })).toBe(false)
     // The unfiltered lookup still resolves the hidden museum's own name.
     expect(data.partnerById.value.get('partner-de-plain')).toBeTruthy()
+  })
+
+  it("hides the partners the site's config lists in place of the package's (inventory-app#2727)", () => {
+    const config = useSiteConfig()
+    const saved = config.exhibition
+    config.exhibition = { hiddenPartners: ['partner-fr-owner'] }
+    try {
+      const data = useExhibitionData()
+      expect(data.isHiddenPartner({ id: 'partner-fr-owner' })).toBe(true)
+      expect(data.isHiddenPartner({ id: 'partner-de-plain' })).toBe(false)
+    } finally {
+      if (saved === undefined) delete config.exhibition
+      else config.exhibition = saved
+    }
   })
 
   it('lists no partner the package says has no text in any language, as legacy listed none (The Hijaz Railway lb/Mon91)', () => {
