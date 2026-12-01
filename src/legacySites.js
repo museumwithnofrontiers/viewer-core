@@ -168,6 +168,16 @@ function publicationsRoute(path, url) {
   return null
 }
 
+// A legacy address writes its language as legacy MWNF wrote it; the sites
+// offer it as ISO 639-1. The two differ only for Swedish, Chinese and
+// Slovenian; the other legacy codes are ISO already.
+const LEGACY_LANGUAGES = { se: 'sv', ch: 'zh', si: 'sl' }
+function isoLanguage(code) {
+  if (!/^[a-z]{2}$/i.test(code ?? '')) return null
+  const lang = code.toLowerCase()
+  return LEGACY_LANGUAGES[lang] ?? lang
+}
+
 // Legacy travels.museumwnf.org's Exhibition Trails: a country's or a theme's
 // trails, a trail (`?id=<project>;<country>;<number>;<language>`) and an
 // itinerary (`?id=<project>;<country>;<roman number>;<language>;<trail>`),
@@ -183,7 +193,8 @@ const TRAIL_TABS = ['desc', 'its', 'cur']
 const ITINERARY_TABS = ['des', 'vl']
 function travelsQuery(url, tabs, language) {
   const tab = (url.searchParams.get('fl') ?? '').toLowerCase()
-  const query = [tabs.includes(tab) ? `tab=${tab}` : null, /^[a-z]{2}$/i.test(language ?? '') ? `lang=${language.toLowerCase()}` : null]
+  const lang = isoLanguage(language)
+  const query = [tabs.includes(tab) ? `tab=${tab}` : null, lang ? `lang=${lang}` : null]
   const kept = query.filter(Boolean)
   return kept.length ? `?${kept.join('&')}` : ''
 }
@@ -252,7 +263,7 @@ function routeFor(row, url) {
   if (RECORD_PAGES[row.family]) return RECORD_PAGES[row.family](path, url)
   if (row.family === 'exhibition') {
     const rest = path.split('/').filter(Boolean).slice(1)
-    const lang = /^[a-z]{2}$/.test(rest[0] ?? '') ? rest.shift() : null
+    const lang = /^[a-z]{2}$/.test(rest[0] ?? '') ? isoLanguage(rest.shift()) : null
     return `/${rest.join('/')}${lang ? `?lang=${lang}` : ''}`
   }
   if (row.family === 'islamicart') {
