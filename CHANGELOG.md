@@ -1,3 +1,11 @@
+## 2.24.1 (2026-12-01)
+
+The platform keys every language on ISO 639-1 (inventory-app#2837, viewer-i18n 7.0.0); legacy links still wrote MWNF's own codes.
+
+### Fixed
+
+- **`toNewSite()`** gives a legacy address's language as ISO 639-1: an exhibition's `/se/`, `/ch/` and `/si/` land on `?lang=sv`, `?lang=zh` and `?lang=sl`, and so does the language of a Travels trail or itinerary. The other legacy codes were ISO already.
+
 ## 2.24.0 (2026-12-01)
 
 An exhibition site built from the inventory's own data (inventory-app#2727, plan step 4). Its package follows the same exhibition contract with no legacy key, and the site's own choices live in its config. Additive: a legacy site and its package read exactly as before.

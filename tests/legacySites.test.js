@@ -50,6 +50,9 @@ describe('toNewSite', () => {
     expect(toNewSite(`${legacy}/travel_et_trailDetail.php?id=IAM;dz;1;en&fl=its`)).toBe(`${NEW}/travels/#/trail/${trail}?tab=its&lang=en`)
     expect(toNewSite(`${legacy}/travel_et_trailDetail.php?id=IAM;dz;1;fr&fl=reltou`)).toBe(`${NEW}/travels/#/trail/${trail}?lang=fr`)
     expect(toNewSite(`${legacy}/travel_et_itenary.php?id=IAM;tn;I;en;1&fl=des&itrNo=11`)).toBe(`${NEW}/travels/#/itinerary/${itinerary}?tab=des&lang=en`)
+    // A legacy language code becomes ISO 639-1.
+    expect(toNewSite(`${legacy}/travel_et_trailDetail.php?id=IAM;dz;1;SE`)).toBe(`${NEW}/travels/#/trail/${trail}?lang=sv`)
+    expect(toNewSite(`${legacy}/travel_et_itenary.php?id=IAM;tn;I;ch;1`)).toBe(`${NEW}/travels/#/itinerary/${itinerary}?lang=zh`)
     // Legacy's tours and booking form have no new site.
     for (const href of [`${legacy}/`, `${legacy}/booking_form.php`, `${legacy}/travel_et_trail.php?cid=xx`]) expect(toNewSite(href)).toBe(href)
   })
@@ -84,6 +87,13 @@ describe('toNewSite', () => {
   it("sends an exhibition's page there, the language in the query", () => {
     expect(toNewSite('https://exhibitions.museumwnf.org/water_in_islam/en/')).toBe(`${NEW}/water-in-islam/#/?lang=en`)
     expect(toNewSite('https://exhibitions.museumwnf.org/water_in_islam/en/theme/2')).toBe(`${NEW}/water-in-islam/#/theme/2?lang=en`)
+  })
+
+  it("gives an exhibition's legacy language as ISO 639-1: se, ch and si become sv, zh and sl", () => {
+    expect(toNewSite('https://exhibitions.museumwnf.org/water_in_islam/se/')).toBe(`${NEW}/water-in-islam/#/?lang=sv`)
+    expect(toNewSite('https://exhibitions.museumwnf.org/water_in_islam/ch/theme/2')).toBe(`${NEW}/water-in-islam/#/theme/2?lang=zh`)
+    expect(toNewSite('https://exhibitions.museumwnf.org/water_in_islam/si/')).toBe(`${NEW}/water-in-islam/#/?lang=sl`)
+    expect(toNewSite('https://exhibitions.museumwnf.org/water_in_islam/de/')).toBe(`${NEW}/water-in-islam/#/?lang=de`)
   })
 
   it("reads legacy's own domains, a www prefix and a stray space", () => {
