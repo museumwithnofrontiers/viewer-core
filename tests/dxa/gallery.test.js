@@ -309,3 +309,19 @@ describe('useGalleryItemDetail', () => {
     expect(popout.searchTo('eg', [900, 1000])).toEqual({ name: 'timeline-results', query: { country: 'eg', begin: 900, end: 1000 } })
   })
 })
+describe('countryUrlCode (inventory-app pass 1)', () => {
+  it('prefers the ISO code the package ships, lowercased, over the legacy code', async () => {
+    const { countryUrlCode } = await import('../../src/dxa/countryCodes.js')
+    expect(countryUrlCode({ id: 'are', code: 'ua', iso_code: 'AE' })).toBe('ae')
+    expect(countryUrlCode({ id: 'egy', code: 'eg' })).toBe('eg')
+    expect(countryUrlCode(null)).toBeNull()
+  })
+
+  it('resolves both the ISO code and a legacy code to the country id', () => {
+    const list = ref([{ id: 'are', code: 'ua', iso_code: 'AE' }])
+    const byId = computed(() => new Map(list.value.map((c) => [c.id, c])))
+    const { countryIdForCode } = useLegacyCountryCodes({ countries: list, countryById: byId, timelines: ref([]), labelOf: () => '' })
+    expect(countryIdForCode('ae')).toBe('are')
+    expect(countryIdForCode('ua')).toBe('are')
+  })
+})

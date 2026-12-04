@@ -1,3 +1,15 @@
+## 2.25.0 (2026-12-04)
+
+Gallery sites read two values the gallery package now ships ready, instead of working them out from legacy data (inventory-app pass 1). Additive: an older package reads exactly as before.
+
+### Added
+
+- **`countryUrlCode(country)`**: the code a country stands for in a gallery URL (the country facet, the timeline). It is the package's `iso_code` (ISO 3166-1 alpha-2, derived from the inventory's ISO-3 id), lowercased, else the legacy `code`. `countryIdForCode` resolves both, so a link shared with a legacy code still works.
+
+### Changed
+
+- **`useGalleryData().siblingUrl()`** links a sibling gallery to the `url` its package entry carries, and falls back to the legacy host only for an older package.
+
 ## 2.24.1 (2026-12-01)
 
 The platform keys every language on ISO 639-1 (inventory-app#2837, viewer-i18n 7.0.0); legacy links still wrote MWNF's own codes.

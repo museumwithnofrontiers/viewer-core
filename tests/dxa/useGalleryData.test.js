@@ -67,6 +67,8 @@ describe('useGalleryData', () => {
     expect(data.siblingGalleries.value.map((g) => g.id)).toEqual(['sib-1', 'sib-2'])
     expect(data.siblingUrl({ legacy_host: 'https://x.example.org' })).toBe('https://x.example.org')
     expect(data.siblingUrl({ legacy_host: null })).toBeNull()
+    // A pass-1 package ships the address itself: it wins over the legacy host.
+    expect(data.siblingUrl({ url: 'https://museumwithnofrontiers.github.io/glass/#/', legacy_host: 'https://x.example.org' })).toBe('https://museumwithnofrontiers.github.io/glass/#/')
   })
 
   it('picks siblings without exceeding the visible pool', () => {
