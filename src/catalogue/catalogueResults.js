@@ -55,7 +55,9 @@ export function useCatalogueResults(spec, { entity: routeEntity = '' } = {}) {
     let list = records.value ?? []
     if (s.scope) list = list.filter((record) => s.scope(record, filters, helpers))
     for (const [key, facet] of Object.entries(s.facets ?? {})) {
-      const wanted = filters[key]
+      // A facet's `canonical(value)` turns a value the URL may carry in an
+      // older spelling (a legacy country code) into the one its records carry.
+      const wanted = facet.canonical && filters[key] ? facet.canonical(filters[key]) ?? filters[key] : filters[key]
       if (!wanted) continue
       list = list.filter((record) => facetValues(record, facet).map(String).includes(String(wanted)))
     }

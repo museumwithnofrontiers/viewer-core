@@ -324,4 +324,15 @@ describe('countryUrlCode (inventory-app pass 1)', () => {
     expect(countryIdForCode('ae')).toBe('are')
     expect(countryIdForCode('ua')).toBe('are')
   })
+
+  it("reads a legacy code in a gallery link as the country's ISO code for the facet filter", () => {
+    const list = ref([{ id: 'gbr', code: 'uk', iso_code: 'gb' }, { id: 'egy', code: 'eg', iso_code: 'eg' }])
+    const byId = computed(() => new Map(list.value.map((c) => [c.id, c])))
+    const data = { ...makeData(), countries: list, countryById: byId, timelines: ref([]) }
+    Object.assign(data, useLegacyCountryCodes({ countries: list, countryById: byId, timelines: ref([]), labelOf: () => '' }))
+    const { FACETS } = useGalleryCollection(data)
+    expect(FACETS.country.canonical('uk')).toBe('gb')
+    expect(FACETS.country.canonical('gb')).toBe('gb')
+    expect(FACETS.country.canonical('zz')).toBeNull()
+  })
 })

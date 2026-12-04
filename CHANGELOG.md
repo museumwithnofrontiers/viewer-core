@@ -1,3 +1,13 @@
+## 2.25.1 (2026-12-04)
+
+### Fixed
+
+- **A gallery link with a legacy country code** (`?country=uk`, `?country=pa`) filters the collection again: since 2.25.0 the facet values are the ISO codes a pass-1 package ships (`gb`, `ps`), and the legacy code matched nothing. The country facet reads the code from the URL through `countryIdForCode`. Where a legacy code is another country's ISO code (`ua`: legacy's United Arab Emirates, ISO's Ukraine), the ISO reading wins.
+
+### Added
+
+- **`canonical(value)`** on a `useCatalogueResults` facet: turns the value the URL carries into the one the records carry before filtering. Optional; a facet without it filters as before.
+
 ## 2.25.0 (2026-12-04)
 
 Gallery sites read two values the gallery package now ships ready, instead of working them out from legacy data (inventory-app pass 1). Additive: an older package reads exactly as before.
