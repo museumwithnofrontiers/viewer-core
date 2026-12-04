@@ -1,4 +1,4 @@
-import { computed, toValue } from 'vue'
+import { computed, toValue, watchEffect } from 'vue'
 import { useDataPackage } from '../composables/useDataPackage.js'
 import { entityRef } from '../composables/useEntities.js'
 import { useI18n } from '../i18n/index.js'
@@ -41,6 +41,19 @@ export function useCatalogueResults(spec, { entity: routeEntity = '' } = {}) {
     ...(dates ? [dates.begin ?? 'begin', dates.end ?? 'end'] : []),
   ]
   const { filters, page, active, apply, reset, goToPage } = useListQuery({ keys })
+
+  // A URL value in an older spelling (a legacy country code) is turned into
+  // the facet's own as soon as the facet can read it, so the controls bound
+  // to `filters`, the options they match and the summary all see the value
+  // the records carry. Re-runs when the route writes the old spelling back.
+  watchEffect(() => {
+    for (const [key, facet] of Object.entries(current.value.facets ?? {})) {
+      const value = filters[key]
+      if (!facet.canonical || !value) continue
+      const wanted = facet.canonical(value)
+      if (wanted != null && String(wanted) !== value) filters[key] = String(wanted)
+    }
+  })
 
   const helpers = {
     t,

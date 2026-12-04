@@ -156,7 +156,7 @@ export function useGalleryCollection(data, config = {}) {
   /** The filter summary line legacy printed as "Collection | <selections>". */
   function filterSummary(filters, t) {
     const parts = []
-    if (filters.country) parts.push(labelOf('countries', countryIdForCode(filters.country)))
+    if (filters.country) parts.push(labelOf('countries', countryIdForCode(FACETS.country.canonical(filters.country) ?? filters.country)))
     for (const key of FACET_CATEGORIES) if (filters[key]) parts.push(tagLabelForLegacy(filters[key]))
     if (filters.from) parts.push(`${t('catalogue.filter.from')} ${filters.from}`)
     if (filters.to) parts.push(`${t('catalogue.filter.to')} ${filters.to}`)
