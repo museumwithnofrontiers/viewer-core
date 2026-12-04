@@ -110,6 +110,14 @@ describe('useCatalogueResults', () => {
     expect(all.summary.value).toEqual([{ label: 'Items found', count: all.matching.value.length }])
   })
 
+  it('reads a URL value through the facet’s canonical(), so an older spelling still filters', async () => {
+    const spec = { entity: 'objects', facets: { country: { field: 'country_id', canonical: (v) => (v === 'old-eg' ? 'c-eg' : null) } }, sort: false }
+    const direct = await mountResults(spec, { country: 'c-eg' })
+    const legacy = await mountResults(spec, { country: 'old-eg' })
+    expect(legacy.matching.value.map((r) => r.id)).toEqual(direct.matching.value.map((r) => r.id))
+    expect(legacy.matching.value.length).toBeGreaterThan(0)
+  })
+
   it('draws each row with the spec’s own record function, else the default row', async () => {
     const own = await mountResults({ entity: 'objects', sort: false, record: (record) => ({ id: record.id, own: true }) })
     expect(own.rows.value[0]).toEqual({ id: own.matching.value[0].id, own: true })

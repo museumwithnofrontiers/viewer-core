@@ -56,6 +56,10 @@ export function useGalleryCollection(data, config = {}) {
     country: {
       values: (item) => countryUrlCode(countryById.value.get(item.country_id)),
       label: (code) => labelOf('countries', countryIdForCode(code)),
+      // A link shared with a legacy code (`uk`) still filters: the code is
+      // read as the country's URL code (`gb`). Where a legacy code is another
+      // country's ISO code (`ua`), the ISO reading wins.
+      canonical: (code) => countryUrlCode(countryById.value.get(countryIdForCode(code))),
     },
     ...Object.fromEntries(
       FACET_CATEGORIES.map((category) => [
