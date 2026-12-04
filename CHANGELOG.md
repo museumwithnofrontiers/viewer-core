@@ -1,3 +1,9 @@
+## 2.25.2 (2026-12-04)
+
+### Fixed
+
+- **A gallery link with a legacy country code** (`?country=uk`) now also shows the country: the results summary line names it and the country dropdown has it selected. `useCatalogueResults` writes a facet's `canonical()` value into `filters` as soon as the facet can read it, so every control and summary bound to `filters` sees the code the records carry.
+
 ## 2.25.1 (2026-12-04)
 
 ### Fixed

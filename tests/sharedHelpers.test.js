@@ -118,6 +118,15 @@ describe('useCatalogueResults', () => {
     expect(legacy.matching.value.length).toBeGreaterThan(0)
   })
 
+  it('shows the canonical value in the filters, so the dropdown and the summary find it', async () => {
+    const spec = { entity: 'objects', facets: { country: { field: 'country_id', canonical: (v) => (v === 'old-eg' ? 'c-eg' : null) } }, sort: false }
+    const legacy = await mountResults(spec, { country: 'old-eg' })
+    expect(legacy.filters.country).toBe('c-eg')
+    expect(legacy.options.value.country.some((o) => String(o.value) === 'c-eg')).toBe(true)
+    const unknown = await mountResults(spec, { country: 'zz' })
+    expect(unknown.filters.country).toBe('zz')
+  })
+
   it('draws each row with the spec’s own record function, else the default row', async () => {
     const own = await mountResults({ entity: 'objects', sort: false, record: (record) => ({ id: record.id, own: true }) })
     expect(own.rows.value[0]).toEqual({ id: own.matching.value[0].id, own: true })
