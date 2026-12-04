@@ -1,4 +1,5 @@
 import { projectLabel } from '../../conventions.js'
+import { countryUrlCode } from '../countryCodes.js'
 import { DATE_MODE, FACET_CATEGORIES, PAGE_SIZE } from '../shared.js'
 
 export { DATE_MODE, FACET_CATEGORIES, FACET_LABEL_KEYS, GALLERY_PAGE_SIZE, PAGE_SIZE, useFacetLabels } from '../shared.js'
@@ -53,7 +54,7 @@ export function useGalleryCollection(data, config = {}) {
    */
   const FACETS = {
     country: {
-      values: (item) => countryById.value.get(item.country_id)?.code ?? null,
+      values: (item) => countryUrlCode(countryById.value.get(item.country_id)),
       label: (code) => labelOf('countries', countryIdForCode(code)),
     },
     ...Object.fromEntries(

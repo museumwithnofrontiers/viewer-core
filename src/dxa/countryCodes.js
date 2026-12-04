@@ -19,6 +19,18 @@ import { computed } from 'vue'
 // is the Solomon Islands, where legacy means the UAE and Serbia. Only
 // countries.json can name them correctly.
 
+// A gallery package from inventory-app's pass 1 also ships `iso_code` on each
+// country: its ISO 3166-1 alpha-2 code, derived by the exporter from the
+// inventory's ISO-3 id. A site reads it first (`countryUrlCode`), lowercased,
+// so the URL carries an inventory value; the legacy `code` is still matched,
+// so a link shared with a legacy code keeps resolving while packages carry it.
+
+/** The code a country stands for in a URL: its ISO code when the package has one, else the legacy code. */
+export function countryUrlCode(country) {
+  if (!country) return null
+  return country.iso_code ? String(country.iso_code).toLowerCase() : (country.code ?? null)
+}
+
 // Two legacy codes are not ISO 3166-1 alpha-2.
 const LEGACY_TO_ISO = { uk: 'GB', pa: 'PS' }
 
@@ -51,7 +63,7 @@ export function useLegacyCountryCodes({ countries, countryById, timelines, label
   // last segment in only the first — taking the last one yields `2` on the
   // second.
   function legacyCodeOf(timeline) {
-    const fromPackage = countryById.value.get(timeline.country_id)?.code
+    const fromPackage = countryUrlCode(countryById.value.get(timeline.country_id))
     if (fromPackage) return fromPackage
     const parts = (timeline.backward_compatibility ?? '').split(':')
     const at = parts.indexOf('country')
@@ -85,7 +97,8 @@ export function useLegacyCountryCodes({ countries, countryById, timelines, label
     const timeline = (timelines.value ?? []).find((t) => legacyCodeOf(t) === code)
     if (timeline) return timeline.country_id
     // A country with no chronology: countries.json's own code.
-    return (countries.value ?? []).find((c) => c.code === code)?.id ?? null
+    const list = countries.value ?? []
+    return (list.find((c) => countryUrlCode(c) === code) ?? list.find((c) => c.code === code))?.id ?? null
   }
 
   return { countryIdForCode, countryLabel }
