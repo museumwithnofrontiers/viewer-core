@@ -106,6 +106,14 @@ describe('useExhibitionData', () => {
     expect(data.siblingSites.value.map((s) => s.id)).toEqual(['sib-1'])
   })
 
+  it("links a sibling to the address the package ships, else its legacy host's new site (inventory-app pass 6)", () => {
+    const data = useExhibitionData()
+    expect(data.siblingUrl({ url: 'https://water-in-islam.example.org/', legacy_host: 'old.example.org' }))
+      .toBe('https://water-in-islam.example.org/')
+    expect(data.siblingUrl({})).toBeNull()
+    expect(data.siblingUrl({ legacy_host: 'old.example.org' })).toBeTruthy()
+  })
+
   it('resolves a country by its legacy two-letter code', () => {
     const data = useExhibitionData()
     expect(data.countryLabelFromCode('eg')).toBe('Egypt')

@@ -252,8 +252,11 @@ export function useExhibitionData(config = {}) {
     () => (exhibition.value?.sibling_sites ?? []).filter((s) => !s.hidden),
   )
 
-  // A sibling with a new site links to it (inventory-app#2482).
+  // A sibling links to its site: the address the package ships (`url`,
+  // inventory-app pass 6, as the galleries'), else, for an older package,
+  // its legacy host turned into the new site's address (inventory-app#2482).
   function siblingUrl(sibling) {
+    if (sibling?.url) return sibling.url
     return sibling?.legacy_host ? toNewSite(withScheme(sibling.legacy_host)) : null
   }
 
