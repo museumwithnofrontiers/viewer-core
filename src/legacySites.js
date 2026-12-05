@@ -334,3 +334,51 @@ export function toNewSite(href) {
   if (route === null) return href
   return siblingSiteUrl(row.slug, route) ?? href
 }
+
+/**
+ * The route on the new site that a legacy MWNF address lands on (a book's
+ * `/publication/<id>/<language>` for `books.museumwnf.org/book/5/en`), or
+ * null when the address is no legacy site's, or names nothing there.
+ */
+export function legacyAddressRoute(href) {
+  let url
+  try {
+    url = new URL(String(href ?? '').trim())
+  } catch {
+    return null
+  }
+  const row = rowFor(url)
+  return row ? routeFor(row, url) : null
+}
+
+/**
+ * Turns the page's own address into the route it names when it is one of
+ * the site's legacy addresses: a site declares the legacy host it replaces
+ * (`site.legacyHost`, e.g. `books.museumwnf.org`) and its address
+ * (`site.origin`). Once that host points at the site, an old link such as
+ * `/book/5/en` reaches the build's 404 page (`defineViewerConfig({
+ * notFoundPage: true })`), which is the site itself: before the router
+ * starts, the address becomes `<base>#/publication/<id>/en`. An address
+ * that names nothing goes to the not-found page. Does nothing without
+ * `legacyHost`, on the site's home, or when the address already has a
+ * route. Returns the address it moved to, or null.
+ */
+export function openLegacyAddress(site, win = typeof window === 'undefined' ? undefined : window) {
+  const host = site?.legacyHost
+  if (!host || !win?.location || !win.history?.replaceState) return null
+  const { pathname, search, hash } = win.location
+  if (hash && hash !== '#' && hash !== '#/') return null
+  let base = '/'
+  try {
+    base = new URL(site.origin).pathname.replace(/\/?$/, '/')
+  } catch {
+    // No origin: the site is served at the root.
+  }
+  if (!pathname.startsWith(base)) return null
+  const rest = `/${pathname.slice(base.length)}`
+  if (rest === '/' || rest === '/index.html' || rest === '/404.html') return null
+  const route = legacyAddressRoute(`https://${bareHost(host)}${rest}${search}`) ?? rest
+  const target = `${base}#${route}`
+  win.history.replaceState(win.history.state, '', target)
+  return target
+}

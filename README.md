@@ -157,6 +157,7 @@ What a website's `main.js` still writes, and why it cannot move here:
 | `media` | `{ legacyHost }` | no | the host of the legacy media server, for [`mediaUrl()`](#the-declaration-outside-a-component) |
 | `links` | object | no | the addresses a website links out to: `portal`, `galleries`, `myCollection`, `about`, `contact`, `legalNotice`, `credits`, `cookies` |
 | `site.origin` | string | no | the absolute origin this build is deployed at, base path included when there is one (`https://metanull.github.io/islamicart`, no trailing slash) — declared once here rather than baked into the package, since the package cannot know where it will be served; read by [`sourceUrl()`](#the-declaration-outside-a-component) |
+| `site.legacyHost` | string | no | the legacy host this site replaces (`books.museumwnf.org`): once that host points at the site, an old address on it (`/book/5/en`) opens the page it names (see [Old addresses](#old-addresses-at-the-domain-switch)); nothing without it |
 | `site.slug` | string | no | the site's slug, as in the exporters' instance files; defaults to the last segment of `site.origin`. The global search's link sends it as `from` |
 | `globalSearch` | `true` or `{ url }` | no | **off by default.** Turns on the link to the global search (inventory-app M15, ADR 005): `true` for its default address (`GLOBAL_SEARCH_URL`), `{ url }` for another https address. viewer-layout's header then shows its search box. The parity check turns it on for the sites whose legacy had a similar feature |
 
@@ -485,6 +486,7 @@ under the main partner it belongs to.
 | `useSection()` | the `meta.section` of the current route — see Routing |
 | `useFeaturedRecord(entity, { withImage = true, seed, filter })` | one record at random for a landing page's spotlight, among those with an image; null until the entity is loaded; `seed` pins the pick; `filter(record)` applies a site's own visible rule first |
 | `sectionMeta(chrome = [])` | returns `meta(section, ...entities) => ({ section, entities: [...chrome, ...entities] })` — a route's `meta` in one call, `chrome` being the entities every page of the site loads regardless of which one it is |
+| `mwnfPortalPages` | the portal's own pages a site's footer links to (`chronology`, `support`, `volunteers`, `honoraryCommittee`, `commemoration`, `pressLounge`, `languagePolicy`, `leagueOfArabStates`, `cafeteria`, `partnerList`) — frozen, kept apart from `mwnfLinks` so the DXA configs' `links` do not change |
 | `mwnfLinks` | the portal and sibling-site addresses the four DXA configs each repeat under `links` — frozen, spread into a site's own `links` rather than retyped |
 
 #### Projects, from the data package (epic metanull/inventory-app#1727)
@@ -708,6 +710,9 @@ The convention, applied by the router every website shares:
   location (`{ name, params }` or a path) or nothing, which is the not-found
   page. It may be async, so a website can load the entity it maps a legacy
   key through `backward_compatibility` with;
+- an old address of the legacy site this one replaces, once its host points
+  here, is a path the hash router never sees: see
+  [Old addresses](#old-addresses-at-the-domain-switch);
 - a route says what section it belongs to — `meta: { section: 'collection' }`
   — and a shell reads it with `useSection()` for the banner title or the
   active menu entry, instead of deriving it from the path;
@@ -735,6 +740,23 @@ export default {
   ],
 }
 ```
+
+### Old addresses at the domain switch
+
+The router uses hash history, so an old address of the legacy site
+(`https://books.museumwnf.org/book/5/en`) is a path it never sees, and a
+static host has no file for it. Once the legacy host points at the new site:
+
+1. the build adds a `404.html` that is the site itself:
+   `defineViewerConfig({ ..., notFoundPage: true })`;
+2. the site declares the host it replaces: `site.legacyHost`;
+3. before the router starts, `createViewer` calls
+   `openLegacyAddress(config.site)`: the address becomes
+   `<base>#<route>`, the route `legacyAddressRoute()` gives (the same
+   table `toNewSite()` rewrites links with), or the not-found page.
+
+`legacyAddressRoute(href)` answers the new site's route of any legacy MWNF
+address, or null. A site without `site.legacyHost` is unchanged.
 
 ### Views
 
@@ -808,7 +830,7 @@ The package exports shared smoke-test helpers at @museumwnf/viewer-core/testing:
 | checkRoutes(config, { names, legacyPaths }) | Verify every route has a name, no route is a catch-all, and expected names and legacy paths are present. Returns the list of problems found. |
 | checkSectionMeta(config) | Verify every route has a meta.section string (used by the menu to highlight the current page). Returns the list of problems found. |
 | checkTextsRendered(host, { namespaces }) | Match text keys in the rendered host against a regex like /\b(ns1\|ns2)\.[a-z]/i. Returns the list of namespaces found (empty if none). |
-| defineViewerConfig({ dataPackage, inline, plugins, root }) | Return the Vite config object every website shares: the @inventory-data alias, optimizeDeps to inline viewer packages, testTimeout of 60s, and the test environment. Exported from `@museumwnf/viewer-core/vite` for use in `vite.config.js` (separate entry because Vite's config loader runs under Node.js, which cannot parse `.vue` files; the `/testing` barrel reaches a `.vue` file). dataPackage is the npm package name; inline is an optional array of extra packages; plugins is the Vite plugins array (e.g. @vitejs/plugin-vue); root is the project root path (default `process.cwd()`), used to resolve the data package from the project root. |
+| defineViewerConfig({ dataPackage, inline, plugins, notFoundPage, root }) | Return the Vite config object every website shares: the @inventory-data alias, optimizeDeps to inline viewer packages, testTimeout of 60s, and the test environment. Exported from `@museumwnf/viewer-core/vite` for use in `vite.config.js` (separate entry because Vite's config loader runs under Node.js, which cannot parse `.vue` files; the `/testing` barrel reaches a `.vue` file). dataPackage is the npm package name; inline is an optional array of extra packages; plugins is the Vite plugins array (e.g. @vitejs/plugin-vue); root is the project root path (default `process.cwd()`), used to resolve the data package from the project root. notFoundPage (default false) adds the build's `404.html`, a copy of its `index.html`, for [old addresses](#old-addresses-at-the-domain-switch). |
 | checkOfferedLanguages(config) | Check that the website offers only languages with content, in the declared order, with labels on the switcher. Returns the list of problems found. |
 
 @museumwnf/viewer-core/testing is not imported by websites, only by their tests. A website test might be:

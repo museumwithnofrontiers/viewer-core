@@ -1,5 +1,6 @@
 import { describe, expect, it, beforeEach, afterEach } from 'vitest'
 import { defineViewerConfig } from '../src/testing/index.js'
+import { notFoundPagePlugin } from '../src/testing/viteConfig.js'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -125,5 +126,23 @@ describe('defineViewerConfig', () => {
         fs.rmSync(tmpDir, { recursive: true })
       }
     })
+  })
+})
+
+describe('the 404 page', () => {
+  it('is added only when asked for', () => {
+    const plain = defineViewerConfig({ dataPackage: '@museumwnf/test-data', plugins: ['vue'] })
+    expect(plain.plugins).toEqual(['vue'])
+    const withPage = defineViewerConfig({ dataPackage: '@museumwnf/test-data', plugins: ['vue'], notFoundPage: true })
+    expect(withPage.plugins.map((p) => p.name ?? p)).toEqual(['vue', 'viewer-not-found-page'])
+  })
+
+  it("copies the build's index.html to 404.html", () => {
+    const emitted = []
+    const plugin = notFoundPagePlugin()
+    plugin.generateBundle.call({ emitFile: (file) => emitted.push(file) }, {}, { 'index.html': { type: 'asset', source: '<html></html>' } })
+    expect(emitted).toEqual([{ type: 'asset', fileName: '404.html', source: '<html></html>' }])
+    plugin.generateBundle.call({ emitFile: (file) => emitted.push(file) }, {}, {})
+    expect(emitted).toHaveLength(1)
   })
 })

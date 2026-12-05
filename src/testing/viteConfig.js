@@ -11,6 +11,9 @@ import path from 'node:path'
  * the required `'@museumwnf/viewer-core'` and `'@museumwnf/viewer-layout'`.
  * `plugins` is an optional array of Vite plugins (e.g. `@vitejs/plugin-vue`),
  * which the site must supply because this package does not depend on them.
+ * `notFoundPage`, when true, adds the build's `404.html`: a copy of its
+ * `index.html`, so GitHub Pages serves the site itself for an address it
+ * has no file for, and an old link reaches `openLegacyAddress`.
  * `root` is an optional project root path (default `process.cwd()`); use it when
  * loading the config from a context other than the project directory.
  */
@@ -18,10 +21,11 @@ export function defineViewerConfig({
   dataPackage,
   inline = [],
   plugins = [],
+  notFoundPage = false,
   root = process.cwd(),
 } = {}) {
   return {
-    plugins,
+    plugins: notFoundPage ? [...plugins, notFoundPagePlugin()] : plugins,
     resolve: {
       alias: {
         // viewer-core reads every JSON of the data package through this alias.
@@ -70,6 +74,19 @@ export function defineViewerConfig({
           ],
         },
       },
+    },
+  }
+}
+
+/** The build's `404.html`, a copy of its `index.html` (`notFoundPage`). */
+export function notFoundPagePlugin() {
+  return {
+    name: 'viewer-not-found-page',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      const index = bundle['index.html']
+      if (index?.type === 'asset') this.emitFile({ type: 'asset', fileName: '404.html', source: index.source })
     },
   }
 }

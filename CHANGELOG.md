@@ -1,3 +1,13 @@
+## 2.27.0 (2026-12-05)
+
+Additive: a site that sets none of the new options is unchanged.
+
+### Added
+
+- **Old addresses at the domain switch.** A site declares the legacy host it replaces (`site.legacyHost`, e.g. `books.museumwnf.org`). Once that host points at the site, an old address (`/book/5/en`) opens the page it names: `createViewer` calls `openLegacyAddress(config.site)` before the router starts, which turns the path into `<base>#<route>`, or the not-found page when it names nothing. `defineViewerConfig({ notFoundPage: true })` adds the build's `404.html` (a copy of `index.html`), so a static host serves the site for such an address.
+- **`legacyAddressRoute(href)`**: the new site's route of a legacy MWNF address, from the table `toNewSite()` already rewrites links with; null when it names nothing.
+- **`mwnfPortalPages`**: the portal pages a site's footer links to (chronology, support, volunteers, honorary committee, commemoration, press lounge, language policy, League of Arab States, cafeteria, partner list), in one place. `mwnfLinks` is unchanged.
+
 ## 2.26.0 (2026-12-05)
 
 ### Added

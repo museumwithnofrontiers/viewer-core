@@ -7,7 +7,7 @@ import { connectLanguageToRouter, resolveInitialLanguage } from './i18n/language
 import { VIEWER_CONFIG } from './injectionKeys.js'
 import { createViewerRouter } from './router/index.js'
 import { setSiteConfig } from './siteConfig.js'
-import { watchNewSiteLinks } from './legacySites.js'
+import { openLegacyAddress, watchNewSiteLinks } from './legacySites.js'
 import './styles/base.css'
 
 export function createViewer(config = {}) {
@@ -16,6 +16,9 @@ export function createViewer(config = {}) {
   const messages = config.messages ?? {}
   const resolved = { ...config, languages }
 
+  // An old link to the legacy site this one replaces opens the page it
+  // names (`site.legacyHost`; nothing without it).
+  openLegacyAddress(config.site)
   const router = createViewerRouter(config)
   const i18n = createI18n({ messages, locale: resolveInitialLanguage(languages) })
 

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { setSiteConfig } from '../src/siteConfig.js'
-import { LEGACY_SITES, toNewSite, watchNewSiteLinks, withScheme } from '../src/legacySites.js'
+import { LEGACY_SITES, legacyAddressRoute, openLegacyAddress, toNewSite, watchNewSiteLinks, withScheme } from '../src/legacySites.js'
+import { legacyRecordId } from '../src/legacyIds.js'
 import { md } from '../src/index.js'
 
 // A link to a legacy MWNF site that has a new one goes to the new site
@@ -162,5 +163,58 @@ describe('Markdown links to legacy sites', () => {
     expect(html).toContain(`href="${NEW}/islamicart/#/"`)
     expect(html).toContain('>Discover Islamic Art<')
     expect(html).toContain('href="https://www.museumwnf.org/mycollection/index.php"')
+  })
+})
+
+describe('legacyAddressRoute', () => {
+  const book = legacyRecordId('publication', 'mwnf3:bookbase:5')
+
+  it("gives the new site's route of a legacy address, without needing the site's origin", () => {
+    expect(legacyAddressRoute('https://books.museumwnf.org/book/5/en')).toBe(`/publication/${book}/en`)
+    expect(legacyAddressRoute('https://books.museumwnf.org/category/travel-books/2')).toBe('/category/travel-books?page=2')
+  })
+
+  it('answers null for an address that is no legacy site, names nothing, or is not one', () => {
+    expect(legacyAddressRoute('https://example.org/book/5')).toBeNull()
+    expect(legacyAddressRoute('https://books.museumwnf.org/signup')).toBeNull()
+    expect(legacyAddressRoute('not a url')).toBeNull()
+  })
+})
+
+describe('openLegacyAddress', () => {
+  const book = legacyRecordId('publication', 'mwnf3:bookbase:5')
+  const site = { origin: 'https://books.museumwnf.org', legacyHost: 'books.museumwnf.org' }
+  const fakeWindow = (href) => {
+    const url = new URL(href)
+    const win = {
+      location: { pathname: url.pathname, search: url.search, hash: url.hash },
+      history: { state: null, replaceState: (_state, _title, to) => { win.moved = to } },
+      moved: null,
+    }
+    return win
+  }
+
+  it("moves an old link onto the route it names, before the router reads it", () => {
+    const win = fakeWindow('https://books.museumwnf.org/book/5/en')
+    expect(openLegacyAddress(site, win)).toBe(`/#/publication/${book}/en`)
+    expect(win.moved).toBe(`/#/publication/${book}/en`)
+  })
+
+  it("keeps the build's base path", () => {
+    const win = fakeWindow('https://museumwithnofrontiers.github.io/publications/book/5')
+    const atPages = { origin: 'https://museumwithnofrontiers.github.io/publications', legacyHost: 'books.museumwnf.org' }
+    expect(openLegacyAddress(atPages, win)).toBe(`/publications/#/publication/${book}`)
+  })
+
+  it('sends an old address that names nothing to the not-found page', () => {
+    expect(openLegacyAddress(site, fakeWindow('https://books.museumwnf.org/signup'))).toBe('/#/signup')
+  })
+
+  it('does nothing without a legacy host, on the home page, or when the address has a route', () => {
+    expect(openLegacyAddress({ origin: site.origin }, fakeWindow('https://books.museumwnf.org/book/5'))).toBeNull()
+    expect(openLegacyAddress(site, fakeWindow('https://books.museumwnf.org/'))).toBeNull()
+    expect(openLegacyAddress(site, fakeWindow('https://books.museumwnf.org/index.html'))).toBeNull()
+    expect(openLegacyAddress(site, fakeWindow('https://books.museumwnf.org/#/publication/x'))).toBeNull()
+    expect(openLegacyAddress(undefined, fakeWindow('https://books.museumwnf.org/book/5'))).toBeNull()
   })
 })
