@@ -1,3 +1,9 @@
+## 2.32.0 (2026-12-05)
+
+### Changed
+
+- **Gallery tag facets are keyed by the tag's id** (pass 6, N6): `useGalleryCollection`'s type, material, artist, dynasty and subject facets carry `tag.id` in the URL, not `legacy_tag_id`. A legacy value in an old link (`?material=material_1a53`) is read through the site's own fixed list, `useSiteConfig().legacyPaths.tags` (viewer-layout `galleryConfig({ legacyPaths })`), as the facet's `canonical`; without a list it filters nothing. `tagIdForLegacy` / `tagLabelForLegacy` become `tagId` / `tagLabel`. A package may stop shipping `legacy_tag_id`.
+
 ## 2.31.0 (2026-12-05)
 
 Additive: a package without the new fields reads as before.
