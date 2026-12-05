@@ -1,3 +1,14 @@
+## 2.29.0 (2026-12-05)
+
+Additive: a package without the new fields reads as before.
+
+### Added
+
+- **Gallery sites read pass 3 fields from the package** (inventory-app pass 3, dxa-gallery packages):
+  - `legacy_paths.json`: `useGalleryData().loadLegacyPaths()` loads it when the package has it; `itemFromUidPath` and `partnerFromKey` then look a legacy address up there and no longer read `backward_compatibility`. Pure helpers `itemIdFromLegacyPaths` and `partnerIdFromLegacyPaths` in `@museumwnf/viewer-core/legacy`.
+  - `sort_key`: `legacyOrder` breaks a tie by it when both records carry one, else by the legacy key.
+  - `notice`: the item sheet's notice reads the record's flag when it is a boolean, else the site's `noticeProjects`.
+
 ## 2.28.0 (2026-12-05)
 
 Additive: no site changes behaviour.

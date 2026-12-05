@@ -56,3 +56,26 @@ export function itemFromUidPath(items, path) {
   const needle = String(path ?? '').split('/').join(':').toLowerCase()
   return (items ?? []).find((item) => item?.backward_compatibility?.toLowerCase() === needle) ?? null
 }
+
+/**
+ * The item id a legacy dbUid *path* names, from the package's
+ * `legacy_paths.json` (inventory-app pass 3): its `items` map, keyed by the
+ * path lower case. `undefined` when the package has no such map (an older
+ * package: the caller decodes `backward_compatibility` as before), `null`
+ * when the map has no entry.
+ */
+export function itemIdFromLegacyPaths(legacyPaths, path) {
+  if (!legacyPaths?.items) return undefined
+  return legacyPaths.items[String(path ?? '').split(/[/:]/).join('/').toLowerCase()] ?? null
+}
+
+/**
+ * The partner id a legacy `/partner/:country/:id` route names, from the
+ * package's `legacy_paths.json` `partners` map (`<country>/<legacy id>`).
+ * `undefined` when the package has no such map, `null` for no entry.
+ */
+export function partnerIdFromLegacyPaths(legacyPaths, countryCode, legacyId) {
+  if (!legacyPaths?.partners) return undefined
+  return legacyPaths.partners[`${countryCode}/${legacyId}`] ?? null
+}
+

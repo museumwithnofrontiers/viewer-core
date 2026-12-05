@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { itemFromUidPath, partnerFromKey, partnerKey } from '../src/legacy/index.js'
+import { itemFromUidPath, itemIdFromLegacyPaths, partnerFromKey, partnerIdFromLegacyPaths, partnerKey } from '../src/legacy/index.js'
 
 const countries = [
   { id: 'country-ua', code: 'ua' },
@@ -56,5 +56,25 @@ describe('itemFromUidPath', () => {
 
   it('answers null for a path nothing matches', () => {
     expect(itemFromUidPath(items, 'nope/at/all')).toBeNull()
+  })
+})
+
+describe('legacy_paths.json lookups (inventory-app pass 3)', () => {
+  const paths = { partners: { 'ua/Mus21': 'p-dxa' }, items: { 'mwnf3/objects/isl/dz/mus01/24': 'i-1' } }
+
+  it('finds an item by its dbUid path, whatever the case or separator', () => {
+    expect(itemIdFromLegacyPaths(paths, 'mwnf3/objects/ISL/dz/Mus01/24')).toBe('i-1')
+    expect(itemIdFromLegacyPaths(paths, 'mwnf3:objects:ISL:dz:Mus01:24')).toBe('i-1')
+    expect(itemIdFromLegacyPaths(paths, 'mwnf3/objects/ISL/dz/Mus01/25')).toBeNull()
+  })
+
+  it('finds a partner by its country code and legacy id', () => {
+    expect(partnerIdFromLegacyPaths(paths, 'ua', 'Mus21')).toBe('p-dxa')
+    expect(partnerIdFromLegacyPaths(paths, 'ua', 'Mus22')).toBeNull()
+  })
+
+  it('answers undefined without a map, so the caller decodes the key as before', () => {
+    expect(itemIdFromLegacyPaths(null, 'a/b')).toBeUndefined()
+    expect(partnerIdFromLegacyPaths({}, 'ua', 'Mus21')).toBeUndefined()
   })
 })

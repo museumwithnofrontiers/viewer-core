@@ -130,11 +130,15 @@ export function useGalleryCollection(data, config = {}) {
   // `sort.tiebreak`, viewer-layout's dxa/gallery pages):
   // dxa-api's `ORDER BY startDate, countryName, partnerName`, then MySQL's
   // own order, which is the table's key: the record's legacy key, its
-  // numbers compared as numbers (inventory-app#2423).
+  // numbers compared as numbers (inventory-app#2423). A package from
+  // inventory-app's pass 3 ships that order as each record's `sort_key`
+  // (a rank), which then breaks the tie in place of the legacy key.
   function legacyOrder(a, b) {
     return compareText(labelOf('countries', a.country_id), labelOf('countries', b.country_id))
       || compareText(labelOf('partners', a.partner_id), labelOf('partners', b.partner_id))
-      || compareKeys(a.backward_compatibility, b.backward_compatibility)
+      || (Number.isInteger(a.sort_key) && Number.isInteger(b.sort_key)
+        ? a.sort_key - b.sort_key
+        : compareKeys(a.backward_compatibility, b.backward_compatibility))
   }
 
   // ── The results page, as a spec ──────────────────────────────────────
