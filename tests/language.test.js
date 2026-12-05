@@ -40,6 +40,24 @@ describe('negotiateLanguage', () => {
   it('survives a website that declares nothing', () => {
     expect(negotiateLanguage([])).toBe('en')
   })
+
+  it('reads a legacy code as its ISO language: an old ?lang=se or a remembered se', () => {
+    const iso = ['en', 'sv', 'zh', 'sl']
+    expect(negotiateLanguage(iso, { requested: 'se' })).toBe('sv')
+    expect(negotiateLanguage(iso, { requested: 'ch' })).toBe('zh')
+    expect(negotiateLanguage(iso, { requested: 'si' })).toBe('sl')
+    expect(negotiateLanguage(iso, { stored: 'se', preferred: ['en'] })).toBe('sv')
+    expect(negotiateLanguage(iso, { requested: 'SE' })).toBe('sv')
+  })
+
+  it('keeps a legacy code a website still offers as it is', () => {
+    expect(negotiateLanguage(['en', 'se'], { requested: 'se' })).toBe('se')
+    expect(negotiateLanguage(['en', 'se'], { requested: 'sv' })).toBe('en')
+  })
+
+  it('never turns a legacy code into a language the website does not offer', () => {
+    expect(negotiateLanguage(['en', 'fr'], { requested: 'se' })).toBe('en')
+  })
 })
 
 describe('text direction', () => {

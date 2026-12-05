@@ -1,3 +1,10 @@
+## 2.26.0 (2026-12-05)
+
+### Added
+
+- **Legacy language codes select their ISO language.** `negotiateLanguage` (and so every multilingual site's `?lang=`) reads legacy MWNF's `se`, `ch` and `si` as `sv`, `zh` and `sl` when the site offers the ISO code and not the legacy one. An old address with `?lang=se`, or a choice remembered before a site switched to `sv`, opens in Swedish instead of falling back; the address is then rewritten to `?lang=sv`. A site that still offers `se` itself reads exactly as before.
+- **`LEGACY_LANGUAGE_CODES`**: the three legacy codes and their ISO 639-1 codes, the one table `toNewSite()` and `negotiateLanguage` share.
+
 ## 2.25.2 (2026-12-04)
 
 ### Fixed

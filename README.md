@@ -233,7 +233,7 @@ normally reaches for that instead of calling `mergeMessages` itself.
 | `<I18nText keypath tag="div">` | a text rendered as Markdown (block) |
 | `<I18nTextInline keypath tag="span">` | the same, without the surrounding paragraph |
 | `mergeMessages(...catalogues)` | the merge rule above |
-| `negotiateLanguage`, `isRtl` | the language rules, for a website that needs them directly |
+| `negotiateLanguage`, `isRtl`, `LEGACY_LANGUAGE_CODES` | the language rules, for a website that needs them directly |
 | `renderBlock(text, { breaks, glossary })`, `renderInline(text, { breaks, glossary })`, `renderPlain(text)` | the Markdown pipeline `I18nText`/`I18nTextInline` render through, for a website that needs it directly (a data-package field, not a text) |
 | `md(text, { glossary, breaks = true })`, `mdInline(text, { glossary })`, `mdStrip(text)` | the same three, under the record-field convention: `''` for a missing text, line breaks kept by default (a text in the dictionary is prose; a record's field is typed with breaks on purpose) |
 
@@ -284,8 +284,10 @@ visitor's remembered choice, then their browser's preferences, then English —
 skipping at every step anything the website does not offer. On a website
 offering more than one language the URL carries `?lang=`, so a page can be
 linked and shared in the language it was read in; a single-language website
-never gets the parameter. `lang` and `dir` are set on `<html>`, so a
-right-to-left language renders right to left.
+never gets the parameter. Legacy MWNF's own codes `se`, `ch` and `si`
+(`LEGACY_LANGUAGE_CODES`) select `sv`, `zh` and `sl` on a website that offers
+the ISO code, so an old link keeps its language. `lang` and `dir` are set on
+`<html>`, so a right-to-left language renders right to left.
 
 ### Which languages a website offers
 

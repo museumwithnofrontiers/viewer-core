@@ -18,19 +18,29 @@ export function isRtl(code) {
 }
 
 /**
+ * Legacy MWNF's own codes where they differ from ISO 639-1: Swedish, Chinese
+ * and Slovenian. The sites offer the ISO code; an old address (`?lang=se`) or
+ * a choice remembered before the switch still selects the language.
+ */
+export const LEGACY_LANGUAGE_CODES = Object.freeze({ se: 'sv', ch: 'zh', si: 'sl' })
+
+/**
  * The URL first, then the visitor's own earlier choice, then what their
  * browser asks for, then English. A language that is not offered is ignored at
  * every step, so nothing here can select a language the website does not have.
+ * A legacy code (LEGACY_LANGUAGE_CODES) matches its ISO language when the
+ * website does not offer the legacy code itself.
  */
 export function negotiateLanguage(offered, { requested, stored, preferred = [] } = {}) {
   const list = offered?.length ? offered : ['en']
   const match = (code) => {
     if (!code) return undefined
     const wanted = String(code).toLowerCase()
-    return (
-      list.find((candidate) => candidate.toLowerCase() === wanted) ??
-      list.find((candidate) => candidate.toLowerCase().split('-')[0] === wanted.split('-')[0])
-    )
+    const found = (code) =>
+      list.find((candidate) => candidate.toLowerCase() === code) ??
+      list.find((candidate) => candidate.toLowerCase().split('-')[0] === code.split('-')[0])
+    const iso = LEGACY_LANGUAGE_CODES[wanted.split('-')[0]]
+    return found(wanted) ?? (iso ? found(iso) : undefined)
   }
   return (
     match(requested) ??

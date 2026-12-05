@@ -1,5 +1,6 @@
 import { legacyRecordId } from './legacyIds.js'
 import { siblingSiteUrl } from './rights.js'
+import { LEGACY_LANGUAGE_CODES } from './i18n/language.js'
 
 // Links to legacy MWNF sites that have a new one (inventory-app#2482). The
 // legacy sites linked to each other by address, and those addresses are in
@@ -171,11 +172,10 @@ function publicationsRoute(path, url) {
 // A legacy address writes its language as legacy MWNF wrote it; the sites
 // offer it as ISO 639-1. The two differ only for Swedish, Chinese and
 // Slovenian; the other legacy codes are ISO already.
-const LEGACY_LANGUAGES = { se: 'sv', ch: 'zh', si: 'sl' }
 function isoLanguage(code) {
   if (!/^[a-z]{2}$/i.test(code ?? '')) return null
   const lang = code.toLowerCase()
-  return LEGACY_LANGUAGES[lang] ?? lang
+  return LEGACY_LANGUAGE_CODES[lang] ?? lang
 }
 
 // Legacy travels.museumwnf.org's Exhibition Trails: a country's or a theme's
