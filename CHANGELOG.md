@@ -1,3 +1,17 @@
+## 2.30.0 (2026-12-05)
+
+Additive: no site changes behaviour.
+
+### Added
+
+- **Whole-record language fallback** (pass 6, S12/S13):
+  - `inLanguage(map, lang, fallbackLang = 'en')` and `pickInLanguage` (→ `{ value, language }`) for language-keyed maps: one value, whole, in `lang`, else `fallbackLang`, else the map's first non-empty value. From `@museumwnf/viewer-core` and `@museumwnf/viewer-core/i18n`.
+  - `trRecord(entity, id, lang, fallbackLang = 'en')` on `useDataPackage()`: `{ fields, language }`, the whole row `tr` chooses plus the language it is in.
+
+### Deprecated
+
+- `trFields`: it mixes languages inside one record. Use `tr` or `trRecord`; it is removed once Explore has moved off it.
+
 ## 2.29.0 (2026-12-05)
 
 Additive: a package without the new fields reads as before.

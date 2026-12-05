@@ -605,7 +605,10 @@ below for whichever future site needs its own).
 | `loadTranslations(entity, lang)` | `Promise<object>` | lazy-loads `translations/<entity>.<lang>.json` (id → translated fields); `{}` if the file is absent. Cached. |
 | `translations(entity, lang)` | object | the already-loaded map for that pair; `{}` if not loaded yet |
 | `tr(entity, id, lang, fallbackLang = 'en')` | object | one record's translated fields, falling back to `fallbackLang` then `{}` — reads only what's already loaded |
-| `trFields(entity, id, lang, fallbackLang = 'en')` | object | one record's translated fields in `lang`, each field it lacks (empty or null) taken from `fallbackLang`: a row with its name and no introduction reads its own name and the fallback's introduction. `tr` keeps its whole-row fallback |
+| `trRecord(entity, id, lang, fallbackLang = 'en')` | `{ fields, language }` | the same whole-row choice as `tr`, plus the language read (`null` when no row is loaded), so a page marks the text with its real language |
+| `trFields(entity, id, lang, fallbackLang = 'en')` | object | **Deprecated** (mixes languages inside one record; use `tr`/`trRecord`; removed once Explore is off it). One record's translated fields in `lang`, each field it lacks (empty or null) taken from `fallbackLang`: a row with its name and no introduction reads its own name and the fallback's introduction. `tr` keeps its whole-row fallback |
+
+**Language-keyed maps** (`{ en: 'Title', fr: 'Titre' }`, in a manifest or a record): `inLanguage(map, lang, fallbackLang = 'en')` takes one value whole, in `lang` when it is there and not empty, else in `fallbackLang`, else the map's first non-empty value; `pickInLanguage` returns `{ value, language }`. Both are exported from `@museumwnf/viewer-core` and `@museumwnf/viewer-core/i18n`. Use them rather than `map[lang] ?? map.en`, so every text falls back the same way, whole.
 
 Always resolve a per-language file by name through `loadTranslations`/`translations`/`tr` —
 never `import(\`...${lang}...\`)`. A dynamic import with an interpolated

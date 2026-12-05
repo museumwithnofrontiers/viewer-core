@@ -96,6 +96,24 @@ export function useDataPackage() {
     },
 
     /**
+     * One record's translated fields and the language they are in: the whole
+     * row in `lang`, else the whole row in `fallbackLang` (default `'en'`);
+     * `{ fields: {}, language: null }` when neither is loaded. The same choice
+     * as `tr`, also saying which language was read, so a page can mark the
+     * text with its real language. Reads only what is already loaded.
+     */
+    trRecord(entity, id, lang, fallbackLang = 'en') {
+      for (const code of [lang, fallbackLang]) {
+        const row = translationCache.value[`${entity}.${code}`]?.[id]
+        if (row) return { fields: row, language: code }
+      }
+      return { fields: {}, language: null }
+    },
+
+    /**
+     * @deprecated Mixes languages inside one record, against the whole-record
+     * fallback: use `tr` or `trRecord`. Kept until Explore has moved off it.
+     *
      * One record's translated fields in `lang`, field by field: each field the
      * record has (not empty) in `lang`, else the same field in `fallbackLang`
      * (default `'en'`). A theme whose Spanish row has a name and no

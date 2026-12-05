@@ -4,6 +4,7 @@ import { computed, inject, ref } from 'vue'
 // point (@museumwnf/viewer-layout) renders a Markdown prop through the same
 // pipeline as everything else.
 export { md, mdInline, mdStrip, renderBlock, renderInline, renderPlain } from './markdown.js'
+export { inLanguage, pickInLanguage } from './wholeRecord.js'
 
 // The whole of it: look a key up in the active language, fall back to English,
 // and return the key itself when neither has it, so a missing text shows up as
