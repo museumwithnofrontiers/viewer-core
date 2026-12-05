@@ -20,7 +20,7 @@ export { defaultScrollBehavior, resolveViews } from './router/index.js'
 export { mediaUrl, useSiteConfig } from './siteConfig.js'
 export { bindDisplayLanguage, displayLanguage } from './displayLanguage.js'
 export { siblingSiteUrl, sourceUrl, useSiteRights } from './rights.js'
-export { LEGACY_SITES, legacyAddressRoute, openLegacyAddress, toNewSite, watchNewSiteLinks, withScheme } from './legacySites.js'
+export { LEGACY_SITES, legacyAddressRoute, legacyAddressTarget, openLegacyAddress, toNewSite, watchNewSiteLinks, withScheme } from './legacySites.js'
 export { GLOBAL_SEARCH_URL, globalSearchUrl, siteSlug, useGlobalSearch } from './globalSearch.js'
 export { legacyRecordId } from './legacyIds.js'
 

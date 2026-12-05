@@ -70,6 +70,28 @@ describe('useDataPackage translations', () => {
     expect(tr('things', '99', 'fr')).toEqual({})
   })
 
+  it('trFields fills each field the row lacks from fallbackLang, keeping its own', async () => {
+    const { loadTranslations, trFields } = useDataPackage()
+    await loadTranslations('objects', 'en')
+    await loadTranslations('objects', 'fr')
+
+    // o1 has its name, description and type in French, and no author or location.
+    expect(trFields('objects', 'o1', 'fr')).toEqual({
+      name: 'Bol glaçuré',
+      description: 'Un bol en écriture coufique.',
+      type: 'Céramique',
+      author: 'A. Author',
+      location: 'Cairo',
+    })
+    // No French row at all: the English row.
+    expect(trFields('objects', 'o2', 'fr')).toEqual({
+      name: 'Mosque lamp', description: 'A glass lamp with an inscription.', type: 'Glass', location: 'Damascus',
+    })
+    // The fallback language itself, and an unknown id.
+    expect(trFields('objects', 'o3', 'en')).toEqual({ name: 'Fragment', description: 'A kufic fragment.', type: 'Ceramic' })
+    expect(trFields('objects', 'nope', 'fr')).toEqual({})
+  })
+
   it('resolves to {} for a language with no file at all, without throwing', async () => {
     const { loadTranslations, translations } = useDataPackage()
     await expect(loadTranslations('things', 'de')).resolves.toEqual({})
