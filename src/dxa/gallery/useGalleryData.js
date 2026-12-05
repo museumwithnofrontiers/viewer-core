@@ -2,7 +2,10 @@ import { computed } from 'vue'
 import { mediaUrl } from '../../siteConfig.js'
 import { useCatalogueData } from '../../composables/useCatalogueData.js'
 import { useDataPackage } from '../../composables/useDataPackage.js'
-import { itemFromUidPath as legacyItemFromUidPath, partnerFromKey as legacyPartnerFromKey } from '../../legacy/index.js'
+import { entityRef, loadEntities } from '../../composables/useEntities.js'
+import {
+  itemFromUidPath as legacyItemFromUidPath, itemIdFromLegacyPaths, partnerFromKey as legacyPartnerFromKey, partnerIdFromLegacyPaths,
+} from '../../legacy/index.js'
 import { useLegacyCountryCodes } from '../countryCodes.js'
 import { toNewSite, withScheme } from '../../legacySites.js'
 
@@ -95,11 +98,27 @@ export function useGalleryData(config = {}) {
   // site does, pure, over plain lists; these two wrappers bind it to this
   // gallery's own `items`/`partners`/`countries` refs, so the site's legacy
   // routes keep calling them with the arguments they already carry.
+  //
+  // A package from inventory-app's pass 3 ships the addresses resolved, as
+  // `legacy_paths.json`: once it is loaded (`loadLegacyPaths()`), the two
+  // look the address up there and never read a record's legacy key. An older
+  // package has no such file, and they decode the keys as before.
+  const legacyPaths = entityRef('legacy_paths')
+
+  /** Loads `legacy_paths.json` when the package has it; resolves either way. */
+  function loadLegacyPaths() {
+    return loadEntities(['legacy_paths']).catch(() => null)
+  }
+
   function itemFromUidPath(path) {
+    const id = itemIdFromLegacyPaths(legacyPaths.value, path)
+    if (id !== undefined) return id === null ? null : itemById.value.get(id) ?? null
     return legacyItemFromUidPath(items.value ?? [], path)
   }
 
   function partnerFromKey(countryCode, legacyId) {
+    const id = partnerIdFromLegacyPaths(legacyPaths.value, countryCode, legacyId)
+    if (id !== undefined) return id === null ? null : partnerById.value.get(id) ?? null
     return legacyPartnerFromKey(partners.value ?? [], countries.value ?? [], countryCode, legacyId)
   }
 
@@ -151,7 +170,7 @@ export function useGalleryData(config = {}) {
     gallery, items, tags, partners, countries, languages, dynasties, glossary, timelines, timelineEvents,
     itemById, partnerById, countryById, tagById, dynastyById, timelineById, languageByCode,
     countryIdForCode, countryLabel,
-    itemRoute, partnerRoute, partnerObjectsRoute, itemFromUidPath, partnerFromKey,
+    itemRoute, partnerRoute, partnerObjectsRoute, itemFromUidPath, partnerFromKey, loadLegacyPaths,
     chromeImage, siblingGalleries, siblingUrl, pickSiblings,
   }
 }

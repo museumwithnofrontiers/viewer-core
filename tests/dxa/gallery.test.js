@@ -117,6 +117,15 @@ describe('useGalleryCollection', () => {
     expect(collection.FACETS.country.label('eg')).toBe('Egypt')
   })
 
+  it('breaks a tie by the sort_key the package ships, else by the legacy key (inventory-app pass 3)', () => {
+    const a = { country_id: 'c-eg', partner_id: 'p-1', backward_compatibility: 'mwnf3:objects:ISL:eg:Mus01:2', sort_key: 5 }
+    const b = { country_id: 'c-eg', partner_id: 'p-1', backward_compatibility: 'mwnf3:objects:ISL:eg:Mus01:10', sort_key: 3 }
+    expect(collection.legacyOrder(a, b)).toBeGreaterThan(0)
+    const { sort_key: _a, ...oldA } = a
+    const { sort_key: _b, ...oldB } = b
+    expect(collection.legacyOrder(oldA, oldB)).toBeLessThan(0)
+  })
+
   it('the results spec declares the containment date rule and nine-a-page paging', () => {
     expect(collection.collectionResults.dates).toEqual({ mode: 'contain', begin: 'from', end: 'to' })
     expect(collection.collectionResults.pageSize).toBe(9)
@@ -291,6 +300,14 @@ describe('useGalleryItemDetail', () => {
     expect(d.sourceDatabase.chipClass(items.value[0])).toBe('mwnf-chip--DCA')
     expect(d.sourceDatabase.chipClass(items.value[1])).toBeNull()
     expect(d.related.outsideChip({ project_id: 'proj-a' })).toBe('mwnf-chip--DCA')
+    expect(d.notice.show({ project_id: 'proj-e' })).toBe(true)
+  })
+
+  it("reads the record's own notice flag first (inventory-app pass 3)", () => {
+    const d = detail()
+    setSiteConfig({ noticeProjects: ['proj-e'] })
+    expect(d.notice.show({ project_id: 'proj-e', notice: false })).toBe(false)
+    expect(d.notice.show({ project_id: 'proj-x', notice: true })).toBe(true)
     expect(d.notice.show({ project_id: 'proj-e' })).toBe(true)
   })
 

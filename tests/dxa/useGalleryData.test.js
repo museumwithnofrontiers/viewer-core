@@ -78,3 +78,17 @@ describe('useGalleryData', () => {
     expect(picked.every((g) => ['sib-1', 'sib-2'].includes(g.id))).toBe(true)
   })
 })
+
+// Last: once loaded, legacy_paths.json stays loaded for the rest of the file.
+describe('useGalleryData — legacy_paths.json (inventory-app pass 3)', () => {
+  it('looks a legacy address up in the package and no longer reads the legacy key', async () => {
+    const data = useGalleryData()
+    await data.loadLegacyPaths()
+    // The fixture maps item-1's own dbUid path to item-2, to show the map wins.
+    expect(data.itemFromUidPath('mwnf3/objects/Obj1/eg')?.id).toBe('item-2')
+    expect(data.itemFromUidPath('MWNF3/objects/obj1/EG')?.id).toBe('item-2')
+    expect(data.itemFromUidPath('nope/nope')).toBeNull()
+    expect(data.partnerFromKey('fr', 'Mus99')?.id).toBe('partner-fr-owner')
+    expect(data.partnerFromKey('', 'partner-fr-owner')).toBeNull()
+  })
+})

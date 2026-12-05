@@ -84,7 +84,11 @@ export function useGalleryItemDetail(data, timeline) {
       chipClass,
     },
     notice: {
-      show: (record) => (useSiteConfig().noticeProjects ?? []).includes(record.project_id),
+      // A package from inventory-app's pass 3 says it on the record (`notice`);
+      // an older one is read through the site's `noticeProjects`.
+      show: (record) => (typeof record.notice === 'boolean'
+        ? record.notice
+        : (useSiteConfig().noticeProjects ?? []).includes(record.project_id)),
       label: 'partner.item.explorePartnerNote',
     },
     museum: {
