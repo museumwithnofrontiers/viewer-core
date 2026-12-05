@@ -1,3 +1,13 @@
+## 2.28.0 (2026-12-05)
+
+Additive: no site changes behaviour.
+
+### Added
+
+- **`@museumwnf/viewer-core/legacy-addresses`**: the legacy MWNF address table (`LEGACY_SITES`, `legacyAddressRoute`) in a module with no Vue, router or DOM, so an exporter imports it in plain Node and ships a data package's links already on the new sites. `legacySites.js` re-exports it; `toNewSite` and `watchNewSiteLinks` draw links through the same table as before.
+- **`legacyAddressTarget(href)`**: `{ slug, route }` for a legacy address, the new site and its route (`legacyAddressRoute` is its route).
+- **`trFields(entity, id, lang, fallbackLang = 'en')`** on `useDataPackage()`: one record's translated fields, each field the row lacks (empty or null) taken from `fallbackLang`. `tr` keeps its whole-row fallback.
+
 ## 2.27.0 (2026-12-05)
 
 Additive: a site that sets none of the new options is unchanged.
