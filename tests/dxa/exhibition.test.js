@@ -120,6 +120,23 @@ describe('useExhibitionCollection', () => {
     const summary = collection.collectionResults.summary({ filters: {}, pageInfo: { total: 1 }, t })
     expect(summary[1].value).toBe('catalogue.results.outOf 2 catalogue.results.objects')
   })
+
+  it('facets a country by its ISO code when the package ships one, else its legacy code (inventory-app pass 6)', () => {
+    const saved = countries.value
+    try {
+      countries.value = [
+        { id: 'c-eg', code: 'eg', internal_name: 'Egypt' },
+        { id: 'c-sy', code: 'sy', iso_code: 'SY', internal_name: 'Syria' },
+      ]
+      expect(collection.FACETS.country.values({ country_id: 'c-sy' })).toBe('sy')
+      expect(collection.FACETS.country.values({ country_id: 'c-eg' })).toBe('eg')
+      countries.value = [{ id: 'c-ae', code: 'ua', iso_code: 'AE', internal_name: 'UAE' }]
+      expect(collection.FACETS.country.values({ country_id: 'c-ae' })).toBe('ae')
+      expect(collection.FACETS.country.values({ country_id: 'none' })).toBeNull()
+    } finally {
+      countries.value = saved
+    }
+  })
 })
 
 describe('useExhibitionTimeline', () => {
@@ -348,6 +365,14 @@ describe('useExhibitionItemDetail', () => {
     expect(detail.related.outsideChip({ project_id: 'proj-a' })).toBe('mwnf-chip--EXH')
     expect(detail.notice.show({ project_id: 'proj-b' })).toBe(true)
     expect(detail.notice.show(items.value[0])).toBe(false)
+  })
+
+  it("reads the record's own notice flag first (inventory-app pass 6)", () => {
+    setSiteConfig({ noticeProjects: ['proj-b'] })
+    const detail = detailFor()
+    expect(detail.notice.show({ project_id: 'proj-b', notice: false })).toBe(false)
+    expect(detail.notice.show({ project_id: 'proj-x', notice: true })).toBe(true)
+    expect(detail.notice.show({ project_id: 'proj-b' })).toBe(true)
   })
 
   it('links the museum unless the partner is hidden', () => {

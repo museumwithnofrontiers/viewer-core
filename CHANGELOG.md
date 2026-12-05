@@ -1,3 +1,14 @@
+## 2.31.0 (2026-12-05)
+
+Additive: a package without the new fields reads as before.
+
+### Added
+
+- **Exhibition sites read pass 6 fields from the package** (inventory-app pass 6, dxa-exhibition packages), as the galleries do:
+  - `notice`: `useExhibitionItemDetail`'s notice reads the record's flag when it is a boolean, else the site's `noticeProjects`.
+  - `iso_code`: `useExhibitionCollection`'s country facet carries the lowercased ISO code when the country has one (`countryUrlCode`), else the legacy code; `countryIdForCode` resolves both, so a link with a legacy code still opens.
+  - sibling `url`: `useExhibitionData().siblingUrl()` links to the address the package ships, and falls back to the legacy host only for an older package.
+
 ## 2.30.0 (2026-12-05)
 
 Additive: no site changes behaviour.

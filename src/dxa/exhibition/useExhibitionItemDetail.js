@@ -79,7 +79,12 @@ export function useExhibitionItemDetail(data, timeline) {
     },
 
     notice: {
-      show: (record) => (useSiteConfig().noticeProjects ?? []).includes(record.project_id),
+      // A package from inventory-app's pass 6 says it on the record (`notice`),
+      // as the galleries' packages do; an older one is read through the
+      // site's `noticeProjects`.
+      show: (record) => (typeof record.notice === 'boolean'
+        ? record.notice
+        : (useSiteConfig().noticeProjects ?? []).includes(record.project_id)),
       label: 'partner.item.explorePartnerNote',
     },
 

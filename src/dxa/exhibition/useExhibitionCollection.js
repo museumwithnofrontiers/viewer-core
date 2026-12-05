@@ -1,4 +1,5 @@
 import { DATE_MODE, FACET_CATEGORIES, PAGE_SIZE } from '../shared.js'
+import { countryUrlCode } from '../countryCodes.js'
 
 export { DATE_MODE, FACET_CATEGORIES, FACET_LABEL_KEYS, PAGE_SIZE, useFacetLabels } from '../shared.js'
 
@@ -54,7 +55,9 @@ export function useExhibitionCollection(data, config = {}) {
    */
   const FACETS = {
     country: {
-      values: (item) => countryById.value.get(item.country_id)?.code ?? null,
+      // The ISO code when the package ships one (inventory-app pass 6), as
+      // the galleries do; else the legacy code. `countryIdForCode` takes both.
+      values: (item) => countryUrlCode(countryById.value.get(item.country_id)),
       label: (code) => labelOf('countries', countryIdForCode(code)),
     },
     ...Object.fromEntries(
