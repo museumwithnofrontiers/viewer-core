@@ -22,6 +22,7 @@
     "./dxa": "./src/dxa/index.js",
     "./i18n": "./src/i18n/index.js",
     "./legacy": "./src/legacy/index.js",
+    "./legacy-addresses": "./src/legacyAddresses.js",
     "./testing": "./src/testing/index.js",
     "./vite": "./src/vite.js",
     "./styles/base.css": "./src/styles/base.css"

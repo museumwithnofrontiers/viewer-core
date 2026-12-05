@@ -1,5 +1,6 @@
 import { watch } from 'vue'
 import { START_LOCATION } from 'vue-router'
+import { LEGACY_LANGUAGE_CODES } from './legacyLanguageCodes.js'
 
 // Which language a visitor gets, decided once, in one place.
 //
@@ -17,12 +18,7 @@ export function isRtl(code) {
   return RTL_LANGUAGES.has(String(code ?? '').toLowerCase().split('-')[0])
 }
 
-/**
- * Legacy MWNF's own codes where they differ from ISO 639-1: Swedish, Chinese
- * and Slovenian. The sites offer the ISO code; an old address (`?lang=se`) or
- * a choice remembered before the switch still selects the language.
- */
-export const LEGACY_LANGUAGE_CODES = Object.freeze({ se: 'sv', ch: 'zh', si: 'sl' })
+export { LEGACY_LANGUAGE_CODES }
 
 /**
  * The URL first, then the visitor's own earlier choice, then what their

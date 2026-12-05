@@ -94,5 +94,21 @@ export function useDataPackage() {
         {}
       )
     },
+
+    /**
+     * One record's translated fields in `lang`, field by field: each field the
+     * record has (not empty) in `lang`, else the same field in `fallbackLang`
+     * (default `'en'`). A theme whose Spanish row has a name and no
+     * introduction reads its Spanish name and its English introduction. `tr`
+     * keeps its whole-row fallback. Reads only what is already loaded, as `tr`
+     * does.
+     */
+    trFields(entity, id, lang, fallbackLang = 'en') {
+      const fallback = translationCache.value[`${entity}.${fallbackLang}`]?.[id] ?? {}
+      if (lang === fallbackLang) return fallback
+      const own = translationCache.value[`${entity}.${lang}`]?.[id] ?? {}
+      const kept = Object.entries(own).filter(([, value]) => value !== '' && value != null)
+      return { ...fallback, ...Object.fromEntries(kept) }
+    },
   }
 }

@@ -602,6 +602,7 @@ below for whichever future site needs its own).
 | `loadTranslations(entity, lang)` | `Promise<object>` | lazy-loads `translations/<entity>.<lang>.json` (id → translated fields); `{}` if the file is absent. Cached. |
 | `translations(entity, lang)` | object | the already-loaded map for that pair; `{}` if not loaded yet |
 | `tr(entity, id, lang, fallbackLang = 'en')` | object | one record's translated fields, falling back to `fallbackLang` then `{}` — reads only what's already loaded |
+| `trFields(entity, id, lang, fallbackLang = 'en')` | object | the same, field by field: each field the row has (not empty) in `lang`, else that field in `fallbackLang` — a Spanish row with a name and no introduction reads its Spanish name and its English introduction |
 
 Always resolve a per-language file by name through `loadTranslations`/`translations`/`tr` —
 never `import(\`...${lang}...\`)`. A dynamic import with an interpolated
@@ -757,6 +758,11 @@ static host has no file for it. Once the legacy host points at the new site:
 
 `legacyAddressRoute(href)` answers the new site's route of any legacy MWNF
 address, or null. A site without `site.legacyHost` is unchanged.
+
+`legacyAddressTarget(href)` answers `{ slug, route }`: the new site and
+its route. Both, and `LEGACY_SITES`, are also at
+`@museumwnf/viewer-core/legacy-addresses`, a module with no Vue, so an
+exporter can rewrite a data package's links with the same table.
 
 ### Views
 
