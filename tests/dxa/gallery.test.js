@@ -106,10 +106,19 @@ describe('useGalleryCollection', () => {
     expect(collection.countryIdForCode('zz')).toBeNull()
   })
 
-  it('resolves a tag facet value by its legacy numeric id', () => {
-    expect(collection.tagIdForLegacy('42')).toBe('t-bowl')
-    expect(collection.tagLabelForLegacy('42')).toBe('Bowl')
-    expect(collection.tagLabelForLegacy('nope')).toBe('nope')
+  it('keys a tag facet by the tag id, and reads a legacy value through the site list', () => {
+    expect(collection.FACETS.type.values(items.value[0])).toEqual(expect.arrayContaining(['t-bowl']))
+    expect(collection.tagId('t-bowl')).toBe('t-bowl')
+    expect(collection.tagLabel('t-bowl')).toBe('Bowl')
+    expect(collection.tagId('42')).toBeNull()
+    setSiteConfig({ legacyPaths: { tags: { 42: 't-bowl' } } })
+    try {
+      expect(collection.FACETS.type.canonical('42')).toBe('t-bowl')
+      expect(collection.tagLabel('42')).toBe('Bowl')
+    } finally {
+      setSiteConfig({})
+    }
+    expect(collection.tagLabel('nope')).toBe('nope')
   })
 
   it('reads the country facet off an item through its inventory country id', () => {

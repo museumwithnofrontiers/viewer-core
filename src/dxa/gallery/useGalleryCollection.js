@@ -1,4 +1,5 @@
 import { projectLabel } from '../../conventions.js'
+import { useSiteConfig } from '../../siteConfig.js'
 import { countryUrlCode } from '../countryCodes.js'
 import { DATE_MODE, FACET_CATEGORIES, PAGE_SIZE } from '../shared.js'
 
@@ -31,20 +32,24 @@ export { DATE_MODE, FACET_CATEGORIES, FACET_LABEL_KEYS, GALLERY_PAGE_SIZE, PAGE_
  */
 export function useGalleryCollection(data, config = {}) {
   void config
-  const { tags, countryById, tagById, labelOf, itemRoute, tr, defaultLang, mdInline, manifest, countryIdForCode } = data
+  const { countryById, tagById, labelOf, itemRoute, tr, defaultLang, mdInline, manifest, countryIdForCode } = data
 
   // ── What the URL carries ─────────────────────────────────────────────
   //
-  // The legacy 2-letter country code for `country` (the data layer's
-  // `countryIdForCode`), the legacy tag id for a facet: the values legacy's
-  // URLs carried, so a link shared then still resolves now.
+  // The 2-letter country code for `country` (the data layer's
+  // `countryIdForCode`), the tag's id for a facet. A legacy facet value in
+  // an old link (`?material=material_1a53`) is looked up in the site's own
+  // fixed list (`legacyPaths.tags`, galleryConfig) and becomes the tag's id.
 
-  function tagIdForLegacy(legacyId) {
-    return legacyId ? (tags.value ?? []).find((t) => t.legacy_tag_id === legacyId)?.id ?? null : null
+  /** A facet value as the tag's id: the id itself, or a legacy value the site's list knows. */
+  function tagId(value) {
+    if (!value) return null
+    if (tagById.value.has(value)) return value
+    return useSiteConfig().legacyPaths?.tags?.[value] ?? null
   }
 
-  function tagLabelForLegacy(legacyId) {
-    return (tags.value ?? []).find((t) => t.legacy_tag_id === legacyId)?.label ?? legacyId
+  function tagLabel(value) {
+    return tagById.value.get(tagId(value))?.label ?? value
   }
 
   /**
@@ -69,8 +74,9 @@ export function useGalleryCollection(data, config = {}) {
             (item.tag_ids ?? [])
               .map((id) => tagById.value.get(id))
               .filter((tag) => tag && tag.category === category)
-              .map((tag) => tag.legacy_tag_id),
-          label: tagLabelForLegacy,
+              .map((tag) => tag.id),
+          label: tagLabel,
+          canonical: tagId,
           capitalize: true,
         },
       ]),
@@ -161,7 +167,7 @@ export function useGalleryCollection(data, config = {}) {
   function filterSummary(filters, t) {
     const parts = []
     if (filters.country) parts.push(labelOf('countries', countryIdForCode(FACETS.country.canonical(filters.country) ?? filters.country)))
-    for (const key of FACET_CATEGORIES) if (filters[key]) parts.push(tagLabelForLegacy(filters[key]))
+    for (const key of FACET_CATEGORIES) if (filters[key]) parts.push(tagLabel(filters[key]))
     if (filters.from) parts.push(`${t('catalogue.filter.from')} ${filters.from}`)
     if (filters.to) parts.push(`${t('catalogue.filter.to')} ${filters.to}`)
     return parts.filter(Boolean).join(' | ')
@@ -192,7 +198,7 @@ export function useGalleryCollection(data, config = {}) {
 
   return {
     FACETS, hasEveryTag, haystack, tile, legacyOrder, collectionResults,
-    countryIdForCode, tagIdForLegacy, tagLabelForLegacy,
+    countryIdForCode, tagId, tagLabel,
   }
 }
 
