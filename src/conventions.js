@@ -166,3 +166,22 @@ export const mwnfLinks = Object.freeze({
   baroqueArt: 'https://baroqueart.museumwnf.org',
   sharingHistory: 'https://sharinghistory.museumwnf.org',
 })
+
+/**
+ * The portal's own pages a site's footer links to (the Publications footer,
+ * as legacy's books pages drew it, read from the portal's footer). Kept here
+ * so they change in one place when the portal does; apart from `mwnfLinks`,
+ * which the DXA configs copy whole into their `links`.
+ */
+export const mwnfPortalPages = Object.freeze({
+  chronology: 'https://www.museumwnf.org/about/chronology',
+  support: 'https://www.museumwnf.org/about/support',
+  volunteers: 'https://www.museumwnf.org/about/volunteers',
+  honoraryCommittee: 'https://www.museumwnf.org/about/honorary-committee',
+  commemoration: 'https://www.museumwnf.org/about/commemoration',
+  pressLounge: 'https://www.museumwnf.org/about/press-lounge',
+  languagePolicy: 'https://www.museumwnf.org/about/language-policy',
+  leagueOfArabStates: 'https://www.museumwnf.org/league-of-arab-states/',
+  cafeteria: 'https://www.museumwnf.org/cafeteria/',
+  partnerList: 'https://www.museumwnf.org/partner_list.php',
+})

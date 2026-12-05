@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import * as core from '../src/index.js'
 import {
-  createI18n, loadEntities, mwnfLinks, projectLabel,
+  createI18n, loadEntities, mwnfLinks, mwnfPortalPages, projectLabel,
   projectLinks, sectionMeta, useFeaturedRecord, useProjects, useSection,
 } from '../src/index.js'
 
@@ -125,6 +125,15 @@ describe('mwnfLinks', () => {
     expect(mwnfLinks.portal).toBe('https://www.museumwnf.org')
     expect(mwnfLinks.islamicArt).toBe('https://islamicart.museumwnf.org')
     expect(Object.keys(mwnfLinks)).toHaveLength(12)
+  })
+})
+
+describe('mwnfPortalPages', () => {
+  it("is frozen, and carries the portal pages a site's footer links to", () => {
+    expect(Object.isFrozen(mwnfPortalPages)).toBe(true)
+    expect(mwnfPortalPages.partnerList).toBe('https://www.museumwnf.org/partner_list.php')
+    expect(Object.values(mwnfPortalPages).every((href) => href.startsWith(`${mwnfLinks.portal}/`))).toBe(true)
+    expect(Object.keys(mwnfPortalPages)).toHaveLength(10)
   })
 })
 

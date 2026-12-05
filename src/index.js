@@ -20,7 +20,7 @@ export { defaultScrollBehavior, resolveViews } from './router/index.js'
 export { mediaUrl, useSiteConfig } from './siteConfig.js'
 export { bindDisplayLanguage, displayLanguage } from './displayLanguage.js'
 export { siblingSiteUrl, sourceUrl, useSiteRights } from './rights.js'
-export { LEGACY_SITES, toNewSite, watchNewSiteLinks, withScheme } from './legacySites.js'
+export { LEGACY_SITES, legacyAddressRoute, openLegacyAddress, toNewSite, watchNewSiteLinks, withScheme } from './legacySites.js'
 export { GLOBAL_SEARCH_URL, globalSearchUrl, siteSlug, useGlobalSearch } from './globalSearch.js'
 export { legacyRecordId } from './legacyIds.js'
 
@@ -53,7 +53,7 @@ export { groupByCountry, partnerHierarchy, partnerView } from './record/partners
 
 // Conventions every website had written for itself.
 export {
-  mwnfLinks, projectLabel, projectLinks, sectionMeta, useFeaturedRecord,
+  mwnfLinks, mwnfPortalPages, projectLabel, projectLinks, sectionMeta, useFeaturedRecord,
   useProjects, useSection,
 } from './conventions.js'
 
