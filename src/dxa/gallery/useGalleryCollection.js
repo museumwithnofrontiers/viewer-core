@@ -135,16 +135,13 @@ export function useGalleryCollection(data, config = {}) {
   // Legacy's order among records of one year (a gallery page's
   // `sort.tiebreak`, viewer-layout's dxa/gallery pages):
   // dxa-api's `ORDER BY startDate, countryName, partnerName`, then MySQL's
-  // own order, which is the table's key: the record's legacy key, its
-  // numbers compared as numbers (inventory-app#2423). A package from
-  // inventory-app's pass 3 ships that order as each record's `sort_key`
-  // (a rank), which then breaks the tie in place of the legacy key.
+  // own order (inventory-app#2423), which the package ships as each
+  // record's `sort_key` (a rank). No legacy key is read (pass 8): a record
+  // without a rank keeps its place in the package.
   function legacyOrder(a, b) {
     return compareText(labelOf('countries', a.country_id), labelOf('countries', b.country_id))
       || compareText(labelOf('partners', a.partner_id), labelOf('partners', b.partner_id))
-      || (Number.isInteger(a.sort_key) && Number.isInteger(b.sort_key)
-        ? a.sort_key - b.sort_key
-        : compareKeys(a.backward_compatibility, b.backward_compatibility))
+      || (Number.isInteger(a.sort_key) && Number.isInteger(b.sort_key) ? a.sort_key - b.sort_key : 0)
   }
 
   // ── The results page, as a spec ──────────────────────────────────────
@@ -204,19 +201,4 @@ export function useGalleryCollection(data, config = {}) {
 
 function compareText(a, b) {
   return String(a ?? '').localeCompare(String(b ?? ''), 'en', { sensitivity: 'base' })
-}
-
-// Two legacy keys (`mwnf3:objects:ISL:dz:Mus01:24`), segment by segment, a
-// number against a number as numbers.
-function compareKeys(a, b) {
-  const left = String(a ?? '').split(':')
-  const right = String(b ?? '').split(':')
-  for (let i = 0; i < Math.max(left.length, right.length); i++) {
-    const x = left[i] ?? ''
-    const y = right[i] ?? ''
-    if (x === y) continue
-    if (/^\d+$/.test(x) && /^\d+$/.test(y)) return Number(x) - Number(y)
-    return x.localeCompare(y, 'en')
-  }
-  return 0
 }

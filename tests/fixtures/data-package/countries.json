@@ -1,5 +1,5 @@
 [
-  { "id": "c-eg", "code": "eg", "internal_name": "Egypt" },
-  { "id": "c-sy", "code": "sy", "internal_name": "Syria" },
-  { "id": "c-tr", "code": "tr", "internal_name": "Turkey" }
+  { "id": "c-eg", "code": "eg", "iso_code": "EG", "internal_name": "Egypt" },
+  { "id": "c-sy", "code": "sy", "iso_code": "SY", "internal_name": "Syria" },
+  { "id": "c-tr", "code": "tr", "iso_code": "TR", "internal_name": "Turkey" }
 ]

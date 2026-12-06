@@ -3,11 +3,8 @@ import { mediaUrl } from '../../siteConfig.js'
 import { useCatalogueData } from '../../composables/useCatalogueData.js'
 import { useDataPackage } from '../../composables/useDataPackage.js'
 import { entityRef, loadEntities } from '../../composables/useEntities.js'
-import {
-  itemFromUidPath as legacyItemFromUidPath, itemIdFromLegacyPaths, partnerFromKey as legacyPartnerFromKey, partnerIdFromLegacyPaths,
-} from '../../legacy/index.js'
+import { itemIdFromLegacyPaths, partnerIdFromLegacyPaths } from '../../legacy/index.js'
 import { useLegacyCountryCodes } from '../countryCodes.js'
-import { toNewSite, withScheme } from '../../legacySites.js'
 
 // The data layer every DXA gallery site (carpets, amulets, …) wrote for
 // itself: the entities a gallery reads, the lookup maps over them, its
@@ -93,16 +90,12 @@ export function useGalleryData(config = {}) {
     return { name: 'partner-objects', params: { id: partner.id }, query: page > 1 ? { page } : {} }
   }
 
-  // Legacy dbUid ⇄ item, and a partner's country/legacy id ⇄ partner: the
-  // `legacy` entry point decodes `backward_compatibility` the way every DXA
-  // site does, pure, over plain lists; these two wrappers bind it to this
-  // gallery's own `items`/`partners`/`countries` refs, so the site's legacy
-  // routes keep calling them with the arguments they already carry.
-  //
-  // A package from inventory-app's pass 3 ships the addresses resolved, as
-  // `legacy_paths.json`: once it is loaded (`loadLegacyPaths()`), the two
-  // look the address up there and never read a record's legacy key. An older
-  // package has no such file, and they decode the keys as before.
+  // Legacy dbUid ⇄ item, and a partner's country/legacy id ⇄ partner, looked
+  // up in a package's `legacy_paths.json` once it is loaded
+  // (`loadLegacyPaths()`). No record's legacy key is read (pass 8): an
+  // address the file doesn't list, or a package without the file, is not
+  // found. The gallery sites keep their own fixed list instead
+  // (`galleryConfig({ legacyPaths })`, viewer-layout).
   const legacyPaths = entityRef('legacy_paths')
 
   /** Loads `legacy_paths.json` when the package has it; resolves either way. */
@@ -112,14 +105,12 @@ export function useGalleryData(config = {}) {
 
   function itemFromUidPath(path) {
     const id = itemIdFromLegacyPaths(legacyPaths.value, path)
-    if (id !== undefined) return id === null ? null : itemById.value.get(id) ?? null
-    return legacyItemFromUidPath(items.value ?? [], path)
+    return id ? itemById.value.get(id) ?? null : null
   }
 
   function partnerFromKey(countryCode, legacyId) {
     const id = partnerIdFromLegacyPaths(legacyPaths.value, countryCode, legacyId)
-    if (id !== undefined) return id === null ? null : partnerById.value.get(id) ?? null
-    return legacyPartnerFromKey(partners.value ?? [], countries.value ?? [], countryCode, legacyId)
+    return id ? partnerById.value.get(id) ?? null : null
   }
 
   // ── Chrome images ──────────────────────────────────────────────────────
@@ -135,21 +126,17 @@ export function useGalleryData(config = {}) {
 
   // ── Sibling galleries ──────────────────────────────────────────────────
   //
-  // Decision Q3: these are reference objects, not resolved links. The
-  // exporter records identity plus whatever the import carried; where a
-  // `legacy_host` came across we can link to it, and where it did not the
-  // entry still renders — it just does not become an anchor.
+  // Each sibling carries its site's home page (`url`); one without renders
+  // unlinked. No legacy host is read (pass 8).
 
   const siblingGalleries = computed(() =>
     (gallery.value?.sibling_galleries ?? []).filter((g) => !g.hidden),
   )
 
   // A sibling links to its site: the address the package ships (`url`, from
-  // the exporter's instance files), else, for an older package, its legacy
-  // host turned into the new site's address (inventory-app#2482).
+  // the exporter's instance files).
   function siblingUrl(sibling) {
-    if (sibling?.url) return sibling.url
-    return sibling?.legacy_host ? toNewSite(withScheme(sibling.legacy_host)) : null
+    return sibling?.url ?? null
   }
 
   /** Four at random, reshuffled per visit. */

@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { useGalleryCollection } from '../../src/dxa/gallery/useGalleryCollection.js'
 import { useGalleryTimeline } from '../../src/dxa/gallery/useGalleryTimeline.js'
 import { useGalleryPartner } from '../../src/dxa/gallery/useGalleryPartner.js'
@@ -13,8 +13,8 @@ import { useLegacyCountryCodes } from '../../src/dxa/countryCodes.js'
 // package required, so these tests read as plainly as the specs themselves.
 
 const countries = ref([
-  { id: 'c-eg', code: 'eg', internal_name: 'Egypt' },
-  { id: 'c-sy', code: 'sy', internal_name: 'Syria' },
+  { id: 'c-eg', code: 'eg', iso_code: 'EG', internal_name: 'Egypt' },
+  { id: 'c-sy', code: 'sy', iso_code: 'SY', internal_name: 'Syria' },
 ])
 const countryById = computed(() => new Map(countries.value.map((c) => [c.id, c])))
 
@@ -126,13 +126,13 @@ describe('useGalleryCollection', () => {
     expect(collection.FACETS.country.label('eg')).toBe('Egypt')
   })
 
-  it('breaks a tie by the sort_key the package ships, else by the legacy key (inventory-app pass 3)', () => {
+  it('breaks a tie by the sort_key the package ships, never by the legacy key (pass 8)', () => {
     const a = { country_id: 'c-eg', partner_id: 'p-1', backward_compatibility: 'mwnf3:objects:ISL:eg:Mus01:2', sort_key: 5 }
     const b = { country_id: 'c-eg', partner_id: 'p-1', backward_compatibility: 'mwnf3:objects:ISL:eg:Mus01:10', sort_key: 3 }
     expect(collection.legacyOrder(a, b)).toBeGreaterThan(0)
     const { sort_key: _a, ...oldA } = a
     const { sort_key: _b, ...oldB } = b
-    expect(collection.legacyOrder(oldA, oldB)).toBeLessThan(0)
+    expect(collection.legacyOrder(oldA, oldB)).toBe(0)
   })
 
   it('the results spec declares the containment date rule and nine-a-page paging', () => {
@@ -285,14 +285,25 @@ describe('useGallerySheet', () => {
 })
 
 describe('useGalleryItemDetail', () => {
-  function detail() {
+  // `events`: what the timeline answers for any query (the fixture has no events).
+  function detail(events = null) {
     const data = {
       ...makeData(),
       dynastyById: computed(() => new Map(dynasties.value.map((d) => [d.id, d]))),
       partnerRoute: (partner) => ({ name: 'partner', params: { id: partner.id } }),
     }
     const timeline = useGalleryTimeline(data, useGalleryCollection(data))
-    return useGalleryItemDetail(data, timeline).itemDetail
+    const withEvents = events
+      ? {
+          ...timeline,
+          timelineEvents: {
+            ...timeline.timelineEvents,
+            countries: computed(() => [{ value: 'all', label: null }, { value: 'eg', label: 'Egypt' }]),
+            findEvents: (query) => events(query),
+          },
+        }
+      : timeline
+    return useGalleryItemDetail(data, withEvents).itemDetail
   }
 
   it('is the field sheet, plus the blocks the item view reads, under the gallery entries', () => {
@@ -326,8 +337,16 @@ describe('useGalleryItemDetail', () => {
     expect(d.museum.route('p-unknown')).toBeNull()
   })
 
+  it("offers the timeline only when the record's own country has events in its own range (N10)", () => {
+    expect(detail().related.timeline(items.value[0], { t })).toBeNull()
+    const asked = []
+    const popout = detail((query) => { asked.push(query); return [{ id: 'e1' }] }).related.timeline(items.value[0], { t })
+    expect(popout).not.toBeNull()
+    expect(asked[0]).toEqual({ country: 'eg', begin: 900, end: 950 })
+  })
+
   it('offers a dynasty popout only for a dynasty with a history, and no timeline for an undated item', () => {
-    const d = detail()
+    const d = detail(() => [{ id: 'e1' }])
     expect(d.related.dynasties(items.value[0], 'en')).toBeNull()
     expect(d.related.timeline(items.value[1], { t })).toBeNull()
     const popout = d.related.timeline(items.value[0], { t })
@@ -335,23 +354,28 @@ describe('useGalleryItemDetail', () => {
     expect(popout.searchTo('eg', [900, 1000])).toEqual({ name: 'timeline-results', query: { country: 'eg', begin: 900, end: 1000 } })
   })
 })
-describe('countryUrlCode (inventory-app pass 1)', () => {
-  it('prefers the ISO code the package ships, lowercased, over the legacy code', async () => {
+describe('countryUrlCode (W1r, pass 8)', () => {
+  afterEach(() => setSiteConfig({}))
+
+  it('reads the ISO code the package ships, lowercased, never the legacy code', async () => {
     const { countryUrlCode } = await import('../../src/dxa/countryCodes.js')
     expect(countryUrlCode({ id: 'are', code: 'ua', iso_code: 'AE' })).toBe('ae')
-    expect(countryUrlCode({ id: 'egy', code: 'eg' })).toBe('eg')
+    expect(countryUrlCode({ id: 'egy', code: 'eg' })).toBeNull()
     expect(countryUrlCode(null)).toBeNull()
   })
 
-  it('resolves both the ISO code and a legacy code to the country id', () => {
+  it("resolves the ISO code, and a legacy code only through the site's fixed list", () => {
     const list = ref([{ id: 'are', code: 'ua', iso_code: 'AE' }])
     const byId = computed(() => new Map(list.value.map((c) => [c.id, c])))
     const { countryIdForCode } = useLegacyCountryCodes({ countries: list, countryById: byId, timelines: ref([]), labelOf: () => '' })
     expect(countryIdForCode('ae')).toBe('are')
+    expect(countryIdForCode('ua')).toBeNull()
+    setSiteConfig({ legacyPaths: { countries: { ua: 'are' } } })
     expect(countryIdForCode('ua')).toBe('are')
   })
 
-  it("reads a legacy code in a gallery link as the country's ISO code for the facet filter", () => {
+  it("reads a legacy code in a gallery link, from the site's fixed list, as the country's ISO code", () => {
+    setSiteConfig({ legacyPaths: { countries: { uk: 'gbr' } } })
     const list = ref([{ id: 'gbr', code: 'uk', iso_code: 'gb' }, { id: 'egy', code: 'eg', iso_code: 'eg' }])
     const byId = computed(() => new Map(list.value.map((c) => [c.id, c])))
     const data = { ...makeData(), countries: list, countryById: byId, timelines: ref([]) }

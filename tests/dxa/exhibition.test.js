@@ -16,8 +16,8 @@ import { sheetRows } from '../../src/record/recordSheet.js'
 // package required, so these tests read as plainly as the specs themselves.
 
 const countries = ref([
-  { id: 'c-eg', code: 'eg', internal_name: 'Egypt' },
-  { id: 'c-sy', code: 'sy', internal_name: 'Syria' },
+  { id: 'c-eg', code: 'eg', iso_code: 'EG', internal_name: 'Egypt' },
+  { id: 'c-sy', code: 'sy', iso_code: 'SY', internal_name: 'Syria' },
 ])
 const countryById = computed(() => new Map(countries.value.map((c) => [c.id, c])))
 
@@ -125,7 +125,7 @@ describe('useExhibitionCollection', () => {
     const saved = countries.value
     try {
       countries.value = [
-        { id: 'c-eg', code: 'eg', internal_name: 'Egypt' },
+        { id: 'c-eg', code: 'eg', iso_code: 'EG', internal_name: 'Egypt' },
         { id: 'c-sy', code: 'sy', iso_code: 'SY', internal_name: 'Syria' },
       ]
       expect(collection.FACETS.country.values({ country_id: 'c-sy' })).toBe('sy')

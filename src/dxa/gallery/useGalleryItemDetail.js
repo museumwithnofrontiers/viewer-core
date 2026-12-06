@@ -58,19 +58,27 @@ export function useGalleryItemDetail(data, timeline) {
   }
 
   // The timeline popout, for the record's own date range: the gallery's own
-  // countries, events and search route.
+  // countries, events and search route. Offered only when the record's own
+  // country has events in its own range (raw dates), as legacy's sheet did
+  // (dxa-client DatabaseItem.vue: `v-if="checkExists(timeline)"`, the
+  // timeline being `/events?ic[]=<country>&na=<start>&nz=<end>`; N10).
   function itemTimeline(record, ctx) {
     const [from, to] = roundOutward(record.start_date, record.end_date)
     if (from == null) return null
+    const defaultCountry = () => {
+      for (const { value: code } of timelineCountries.value) {
+        if (countryIdForCode(code) === record.country_id) return code
+      }
+      return 'all'
+    }
+    const own = defaultCountry()
+    if (own === 'all' || !findEvents({ country: own, begin: record.start_date, end: record.end_date ?? record.start_date }).length) {
+      return null
+    }
     return {
       heading: 'core.section.timeline',
       countries: timelineCountries.value.map((c) => ({ value: c.value, label: c.label ?? ctx.t('timeline.form.allCountries') })),
-      defaultCountry: () => {
-        for (const { value: code } of timelineCountries.value) {
-          if (countryIdForCode(code) === record.country_id) return code
-        }
-        return 'all'
-      },
+      defaultCountry,
       events: (country) => findEvents({ country, begin: from, end: to }),
       range: [from, to],
       era: (year) => eraLabel(year, withEraWords(ctx.t, GALLERY_ERA_WORDS)),
