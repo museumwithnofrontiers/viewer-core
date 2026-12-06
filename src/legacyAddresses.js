@@ -149,8 +149,10 @@ const PAGES = {
 // The query keys a page's new route reads as legacy's did.
 const KEPT_QUERY = { '/partners/results': ['type'] }
 
-// Legacy books.museumwnf.org (book-client's routes): a book by its legacy id
-// (`mwnf3:bookbase:<id>`) in the version's language, a category's page, the
+// Legacy books.museumwnf.org (book-client's routes): a book page keeps its
+// address (`/book/<n>/<language>`), which the Publications site opens from its
+// own fixed list (its `legacyRoutes`), so no book id is worked out from a
+// legacy key here; a category's page, the
 // search (its free-text fields and the language, whose values the new search
 // reads as legacy's did). Its sign-up page has no counterpart.
 const BOOK_SEARCH_KEYS = ['title', 'author', 'isbn', 'language']
@@ -158,8 +160,7 @@ function publicationsRoute(path, url) {
   if (path === '/') return '/'
   let match = /^\/book\/(\d+)(?:\/([a-z]{2}))?$/i.exec(path)
   if (match) {
-    const id = legacyRecordId('publication', `mwnf3:bookbase:${match[1]}`)
-    return `/publication/${id}${match[2] ? `/${match[2].toLowerCase()}` : ''}`
+    return `/book/${match[1]}${match[2] ? `/${match[2].toLowerCase()}` : ''}`
   }
   match = /^\/category\/([a-z0-9-]+)(?:\/(\d+))?$/i.exec(path)
   if (match) {
@@ -303,8 +304,9 @@ export function legacyAddressTarget(href) {
 }
 
 /**
- * The route on the new site that a legacy MWNF address lands on (a book's
- * `/publication/<id>/<language>` for `books.museumwnf.org/book/5/en`), or
+ * The route on the new site that a legacy MWNF address lands on (a
+ * category's `/category/travel-books?page=2` for
+ * `books.museumwnf.org/category/travel-books/2`), or
  * null when the address is no legacy site's, or names nothing there.
  */
 export function legacyAddressRoute(href) {

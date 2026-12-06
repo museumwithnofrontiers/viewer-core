@@ -765,6 +765,11 @@ static host has no file for it. Once the legacy host points at the new site:
 `legacyAddressRoute(href)` answers the new site's route of any legacy MWNF
 address, or null. A site without `site.legacyHost` is unchanged.
 
+A legacy book page (`books.museumwnf.org/book/5/en`) keeps its path as
+the route (`/book/5/en`): viewer-core works out no book id from a legacy key.
+The Publications site opens it from its own fixed list, declared in its
+`legacyRoutes`, which is the rule for old addresses that name a record.
+
 `legacyAddressTarget(href)` answers `{ slug, route }`: the new site and
 its route. Both, and `LEGACY_SITES`, are also at
 `@museumwnf/viewer-core/legacy-addresses`, a module with no Vue, so an

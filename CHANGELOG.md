@@ -1,3 +1,9 @@
+## 2.34.0 (2026-12-06)
+
+### Changed
+
+- **A legacy book page keeps its address** (Publications pass 8, B3b). `toNewSite`, `legacyAddressRoute` and `openLegacyAddress` send `books.museumwnf.org/book/<n>/<language>` to the Publications site as the route `/book/<n>/<language>`, no longer as `/publication/<id>` with the id worked out from the legacy key `mwnf3:bookbase:<n>` (`legacyRecordId`). The Publications site opens it from its own fixed list (its `legacyRoutes`, publications#39). A link to a book from any other site goes to the same page as before. Categories and the search are unchanged.
+
 ## 2.33.0 (2026-12-06)
 
 ### Changed
