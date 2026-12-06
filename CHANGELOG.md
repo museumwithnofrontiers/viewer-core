@@ -4,7 +4,6 @@ DXA galleries pass 8: the gallery data layer reads no legacy key, order or host;
 
 ### Changed
 
-- **No new-site link rewriting** (V5, every family): `createViewer` no longer watches clicks to rewrite legacy links, and the markdown renderer no longer rewrites them; links stay as written. Old addresses opened directly still resolve through `openLegacyAddress` and the site's `legacyPaths`. `newSiteLinks`/`toNewSite` stay exported for compatibility.
 - **Gallery items and partners from old paths** (W1r): `itemFromUidPath` and `partnerFromKey` read only the site's `legacyPaths`; the record's legacy key is no longer read.
 - **`siblingUrl`** (galleries): the sibling's `url` only; the legacy-host fallback is removed.
 - **Gallery list order**: `sort_key` only; the legacy order key is no longer compared.
