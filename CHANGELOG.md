@@ -1,3 +1,9 @@
+## 2.33.0 (2026-12-06)
+
+### Changed
+
+- **Exhibition tag facets are keyed by the tag's id** (DXA exhibitions pass 6, as the galleries in 2.32.0): `useExhibitionCollection`'s type, material, artist, dynasty and subject facets carry `tag.id` in the URL; the tag's `legacy_tag_id` is no longer read. A legacy value in an old link (`?type=42`) is read through the site's own fixed list, `useSiteConfig().legacyPaths.tags` (viewer-layout `exhibitionConfig({ legacyPaths })`), as the facet's `canonical`; without a list it filters nothing. New `tagId` / `tagLabel` helpers; `tagLabelForLegacy` stays as a deprecated alias of `tagLabel`. A dxa-exhibition package may stop shipping `legacy_tag_id`.
+
 ## 2.32.0 (2026-12-05)
 
 ### Changed
