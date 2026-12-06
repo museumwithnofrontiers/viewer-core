@@ -1,3 +1,13 @@
+## 2.39.0 (2026-12-07)
+
+Pass 10 (LK, V14, N14): the dead legacy-key decoders are removed. No site, dxa-gallery or inventory-app tool imports them; viewer-layout 3.100.0 drops its last fallback to the gallery ones.
+
+### Removed
+
+- **`@museumwnf/viewer-core/legacy`**: the entry point and its five exports — `partnerKey`, `partnerFromKey`, `itemFromUidPath` (they decoded `backward_compatibility`) and `itemIdFromLegacyPaths`, `partnerIdFromLegacyPaths` (their only caller was the gallery loader below).
+- **`useGalleryData`**: `loadLegacyPaths()`, `itemFromUidPath` and `partnerFromKey`; the gallery data layer no longer loads `legacy_paths.json`. Every gallery site resolves an old address from its own fixed list (`galleryConfig({ legacyPaths })`, viewer-layout 3.100.0 no longer falls back to them).
+- **`useExhibitionData().countryByCode`**: the map is no longer returned (no caller). `countryLabelFromCode` stays: viewer-layout's exhibition RelatedContent (a link's `entity_country`) and TimelineGallery (the timeline's country) still call it.
+
 ## 2.38.0 (2026-12-06)
 
 DXA exhibitions pass 8: an old collection link with a legacy country code resolves.

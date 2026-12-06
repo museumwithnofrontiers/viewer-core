@@ -2,8 +2,6 @@ import { computed } from 'vue'
 import { mediaUrl } from '../../siteConfig.js'
 import { useCatalogueData } from '../../composables/useCatalogueData.js'
 import { useDataPackage } from '../../composables/useDataPackage.js'
-import { entityRef, loadEntities } from '../../composables/useEntities.js'
-import { itemIdFromLegacyPaths, partnerIdFromLegacyPaths } from '../../legacy/index.js'
 import { useLegacyCountryCodes } from '../countryCodes.js'
 
 // The data layer every DXA gallery site (carpets, amulets, …) wrote for
@@ -75,8 +73,9 @@ export function useGalleryData(config = {}) {
   //
   // The canonical routes carry the package id; the language never travels
   // in the path. The legacy shapes (the dbUid path of an item sheet, the
-  // country and legacy id of a partner) are redirect-only entries in the
-  // site's own `dataset.config.js`, resolved through the two wrappers below.
+  // country and legacy id of a partner) are redirect-only entries resolved
+  // from the site's own fixed list (`galleryConfig({ legacyPaths })`,
+  // viewer-layout); this layer decodes no legacy address (pass 10, N14).
 
   function itemRoute(item) {
     return { name: 'item', params: { id: item.id } }
@@ -88,29 +87,6 @@ export function useGalleryData(config = {}) {
 
   function partnerObjectsRoute(partner, page = 1) {
     return { name: 'partner-objects', params: { id: partner.id }, query: page > 1 ? { page } : {} }
-  }
-
-  // Legacy dbUid ⇄ item, and a partner's country/legacy id ⇄ partner, looked
-  // up in a package's `legacy_paths.json` once it is loaded
-  // (`loadLegacyPaths()`). No record's legacy key is read (pass 8): an
-  // address the file doesn't list, or a package without the file, is not
-  // found. The gallery sites keep their own fixed list instead
-  // (`galleryConfig({ legacyPaths })`, viewer-layout).
-  const legacyPaths = entityRef('legacy_paths')
-
-  /** Loads `legacy_paths.json` when the package has it; resolves either way. */
-  function loadLegacyPaths() {
-    return loadEntities(['legacy_paths']).catch(() => null)
-  }
-
-  function itemFromUidPath(path) {
-    const id = itemIdFromLegacyPaths(legacyPaths.value, path)
-    return id ? itemById.value.get(id) ?? null : null
-  }
-
-  function partnerFromKey(countryCode, legacyId) {
-    const id = partnerIdFromLegacyPaths(legacyPaths.value, countryCode, legacyId)
-    return id ? partnerById.value.get(id) ?? null : null
   }
 
   // ── Chrome images ──────────────────────────────────────────────────────
@@ -157,7 +133,7 @@ export function useGalleryData(config = {}) {
     gallery, items, tags, partners, countries, languages, dynasties, glossary, timelines, timelineEvents,
     itemById, partnerById, countryById, tagById, dynastyById, timelineById, languageByCode,
     countryIdForCode, countryLabel,
-    itemRoute, partnerRoute, partnerObjectsRoute, itemFromUidPath, partnerFromKey, loadLegacyPaths,
+    itemRoute, partnerRoute, partnerObjectsRoute,
     chromeImage, siblingGalleries, siblingUrl, pickSiblings,
   }
 }

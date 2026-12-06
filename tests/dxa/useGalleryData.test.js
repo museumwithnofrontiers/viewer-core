@@ -40,10 +40,11 @@ describe('useGalleryData', () => {
     })
   })
 
-  it('never decodes a legacy key into an item or a partner without legacy_paths.json (pass 8)', () => {
+  it('decodes no legacy address: the site config fixed list does (pass 10, N14)', () => {
     const data = useGalleryData()
-    expect(data.itemFromUidPath('mwnf3/objects/Obj1/eg')).toBeNull()
-    expect(data.partnerFromKey('', 'partner-fr-owner')).toBeNull()
+    expect(data.itemFromUidPath).toBeUndefined()
+    expect(data.partnerFromKey).toBeUndefined()
+    expect(data.loadLegacyPaths).toBeUndefined()
   })
 
   it('builds a legacy media address from the site config host', () => {
@@ -67,16 +68,3 @@ describe('useGalleryData', () => {
   })
 })
 
-// Last: once loaded, legacy_paths.json stays loaded for the rest of the file.
-describe('useGalleryData — legacy_paths.json (inventory-app pass 3)', () => {
-  it('looks a legacy address up in the package and no longer reads the legacy key', async () => {
-    const data = useGalleryData()
-    await data.loadLegacyPaths()
-    // The fixture maps item-1's own dbUid path to item-2, to show the map wins.
-    expect(data.itemFromUidPath('mwnf3/objects/Obj1/eg')?.id).toBe('item-2')
-    expect(data.itemFromUidPath('MWNF3/objects/obj1/EG')?.id).toBe('item-2')
-    expect(data.itemFromUidPath('nope/nope')).toBeNull()
-    expect(data.partnerFromKey('fr', 'Mus99')?.id).toBe('partner-fr-owner')
-    expect(data.partnerFromKey('', 'partner-fr-owner')).toBeNull()
-  })
-})

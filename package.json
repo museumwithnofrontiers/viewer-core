@@ -1,6 +1,6 @@
 {
   "name": "@museumwnf/viewer-core",
-  "version": "2.38.0",
+  "version": "2.39.0",
   "description": "Application engine for MWNF websites: turns a dataset.config.js into a mounted Vue application.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE.md",
@@ -21,7 +21,6 @@
     ".": "./src/index.js",
     "./dxa": "./src/dxa/index.js",
     "./i18n": "./src/i18n/index.js",
-    "./legacy": "./src/legacy/index.js",
     "./legacy-addresses": "./src/legacyAddresses.js",
     "./testing": "./src/testing/index.js",
     "./vite": "./src/vite.js",
