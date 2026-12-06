@@ -1,3 +1,9 @@
+## 2.35.0 (2026-12-06)
+
+### Added
+
+- **`globalSearch: { site: true }`** (search pass 8, Baroque Art S24): the link to the global search also carries the site's own slug as `site`, so the search starts narrowed to the site's items, as legacy's Database search did; a visitor widens it on the search site. With or without `url`. Additive: `true` and `{ url }` link as before.
+
 ## 2.34.0 (2026-12-06)
 
 ### Changed
