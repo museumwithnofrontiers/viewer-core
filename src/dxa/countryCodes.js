@@ -1,4 +1,5 @@
 import { computed } from 'vue'
+import { useSiteConfig } from '../siteConfig.js'
 
 // The DXA legacy country code, the one a gallery's or an exhibition's URLs
 // carry (`?country=eg`, the facet values, the timeline's own links), and the
@@ -19,20 +20,20 @@ import { computed } from 'vue'
 // is the Solomon Islands, where legacy means the UAE and Serbia. Only
 // countries.json can name them correctly.
 
-// A gallery package from inventory-app's pass 1 also ships `iso_code` on each
-// country: its ISO 3166-1 alpha-2 code, derived by the exporter from the
-// inventory's ISO-3 id. A site reads it first (`countryUrlCode`), lowercased,
-// so the URL carries an inventory value; the legacy `code` is still matched,
-// so a link shared with a legacy code keeps resolving while packages carry it.
+// Every gallery and exhibition package ships `iso_code` on each country: its
+// ISO 3166-1 alpha-2 code, derived by the exporter from the inventory's ISO-3
+// id. The URL carries it, lowercased (`countryUrlCode`). The legacy `code`
+// (the country's `backward_compatibility`) is no longer read (W1r, pass 8):
+// an old link with a legacy code that is not the ISO one (`uk`, `ua` for the
+// UAE…) resolves through the site's own fixed list,
+// `legacyPaths.countries` (`{ <legacy code>: <country id> }`), as the old tag
+// values do.
 
-/** The code a country stands for in a URL: its ISO code when the package has one, else the legacy code. */
+/** The code a country stands for in a URL: its ISO code, lowercased; null without one. */
 export function countryUrlCode(country) {
-  if (!country) return null
-  return country.iso_code ? String(country.iso_code).toLowerCase() : (country.code ?? null)
+  if (!country?.iso_code) return null
+  return String(country.iso_code).toLowerCase()
 }
-
-// Two legacy codes are not ISO 3166-1 alpha-2.
-const LEGACY_TO_ISO = { uk: 'GB', pa: 'PS' }
 
 const regionNames = (() => {
   try {
@@ -66,7 +67,7 @@ export function useLegacyCountryCodes({ countries, countryById, timelines, label
   function nameFor(timeline) {
     if (countryIdSet.value.has(timeline.country_id)) return labelOf('countries', timeline.country_id)
     const legacy = legacyCodeOf(timeline)
-    const iso = LEGACY_TO_ISO[legacy] ?? String(legacy).toUpperCase()
+    const iso = String(legacy).toUpperCase()
     try {
       return regionNames?.of(iso) ?? iso
     } catch {
@@ -89,9 +90,14 @@ export function useLegacyCountryCodes({ countries, countryById, timelines, label
     if (countryIdSet.value.has(code)) return code
     const timeline = (timelines.value ?? []).find((t) => legacyCodeOf(t) === code)
     if (timeline) return timeline.country_id
-    // A country with no chronology: countries.json's own code.
+    // A country with no chronology: countries.json's ISO code.
     const list = countries.value ?? []
-    return (list.find((c) => countryUrlCode(c) === code) ?? list.find((c) => c.code === code))?.id ?? null
+    const byIso = list.find((c) => countryUrlCode(c) === code)?.id
+    if (byIso) return byIso
+    // An old link's legacy code, from the site's own fixed list (read lazily:
+    // the config is set after this module loads).
+    const fixed = useSiteConfig().legacyPaths?.countries?.[code]
+    return fixed && countryIdSet.value.has(fixed) ? fixed : null
   }
 
   return { countryIdForCode, countryLabel }

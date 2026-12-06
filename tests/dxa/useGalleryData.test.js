@@ -40,20 +40,10 @@ describe('useGalleryData', () => {
     })
   })
 
-  it('resolves the legacy dbUid path back to its item', () => {
+  it('never decodes a legacy key into an item or a partner without legacy_paths.json (pass 8)', () => {
     const data = useGalleryData()
-    expect(data.itemFromUidPath('mwnf3/objects/Obj1/eg')?.id).toBe('item-1')
-    expect(data.itemFromUidPath('nope/nope')).toBeNull()
-  })
-
-  it('resolves a partner from its legacy country code and id', () => {
-    const data = useGalleryData()
-    // partner-fr-owner has no backward_compatibility in the fixture, and its
-    // own country_id (`country-fr`) is not one of countries.json's ids, so
-    // the legacy/index.js fallback resolves an empty country code, with the
-    // partner's own id as the legacy id.
-    expect(data.partnerFromKey('', 'partner-fr-owner')?.id).toBe('partner-fr-owner')
-    expect(data.partnerFromKey('', 'nope')).toBeNull()
+    expect(data.itemFromUidPath('mwnf3/objects/Obj1/eg')).toBeNull()
+    expect(data.partnerFromKey('', 'partner-fr-owner')).toBeNull()
   })
 
   it('builds a legacy media address from the site config host', () => {
@@ -62,12 +52,10 @@ describe('useGalleryData', () => {
     expect(data.chromeImage(null)).toBeNull()
   })
 
-  it('filters out a hidden sibling gallery and links only those with a legacy host', () => {
+  it('filters out a hidden sibling gallery and links a sibling by its url only', () => {
     const data = useGalleryData()
     expect(data.siblingGalleries.value.map((g) => g.id)).toEqual(['sib-1', 'sib-2'])
-    expect(data.siblingUrl({ legacy_host: 'https://x.example.org' })).toBe('https://x.example.org')
-    expect(data.siblingUrl({ legacy_host: null })).toBeNull()
-    // A pass-1 package ships the address itself: it wins over the legacy host.
+    expect(data.siblingUrl({ legacy_host: 'https://x.example.org' })).toBeNull()
     expect(data.siblingUrl({ url: 'https://museumwithnofrontiers.github.io/glass/#/', legacy_host: 'https://x.example.org' })).toBe('https://museumwithnofrontiers.github.io/glass/#/')
   })
 

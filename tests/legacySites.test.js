@@ -157,9 +157,9 @@ describe('Markdown links to legacy sites', () => {
   beforeEach(() => setSiteConfig({ site: { origin: `${NEW}/ceramics/` } }))
   afterEach(() => setSiteConfig({}))
 
-  it("go to the new site, the text's words unchanged", () => {
+  it('stay as the text writes them (V5 = A, pass 8)', () => {
     const html = md('Visit [Discover Islamic Art](https://islamicart.museumwnf.org/) and [My Collection](https://www.museumwnf.org/mycollection/index.php).')
-    expect(html).toContain(`href="${NEW}/islamicart/#/"`)
+    expect(html).toContain('href="https://islamicart.museumwnf.org/"')
     expect(html).toContain('>Discover Islamic Art<')
     expect(html).toContain('href="https://www.museumwnf.org/mycollection/index.php"')
   })

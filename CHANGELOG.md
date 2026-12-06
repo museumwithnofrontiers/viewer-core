@@ -1,3 +1,16 @@
+## 2.37.0 (2026-12-06)
+
+DXA galleries pass 8: the gallery data layer reads no legacy key, order or host; old addresses resolve through each site's own fixed lists.
+
+### Changed
+
+- **No new-site link rewriting** (V5, every family): `createViewer` no longer watches clicks to rewrite legacy links, and the markdown renderer no longer rewrites them; links stay as written. Old addresses opened directly still resolve through `openLegacyAddress` and the site's `legacyPaths`. `newSiteLinks`/`toNewSite` stay exported for compatibility.
+- **Gallery items and partners from old paths** (W1r): `itemFromUidPath` and `partnerFromKey` read only the site's `legacyPaths`; the record's legacy key is no longer read.
+- **`siblingUrl`** (galleries): the sibling's `url` only; the legacy-host fallback is removed.
+- **Gallery list order**: `sort_key` only; the legacy order key is no longer compared.
+- **`countryUrlCode` / `countryIdForCode`** (W1r): the URL carries the ISO code only; an old link's non-ISO legacy code (`uk`, `ua`…) resolves through the site's new fixed list `legacyPaths.countries` (`{ <legacy code>: <country id> }`). The built-in legacy-to-ISO table is removed.
+- **Item timeline** (N10): an item's detail shows its timeline slice only for the site's own country, and only when that country's chronology has events in the item's dates.
+
 ## 2.36.0 (2026-12-06)
 
 DXA exhibitions pass 8: the exhibition data layer and the shared country codes no longer read a record's `backward_compatibility` (Inventory Principles: no logic reads it).
