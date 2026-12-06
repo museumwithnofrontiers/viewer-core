@@ -1,3 +1,14 @@
+## 2.36.0 (2026-12-06)
+
+DXA exhibitions pass 8: the exhibition data layer and the shared country codes no longer read a record's `backward_compatibility` (Inventory Principles: no logic reads it).
+
+### Changed
+
+- **`isInstitution(partner)`** (V11): a partner typed `institution` whose own project is not published on Sharing History (`manifest.projects[own_project.id].home_site`), not the partner's legacy key prefix. Same result on every published exhibition package (392 partners, 0 differences). New export `isMonumentOwner(partner, manifest)` from `@museumwnf/viewer-core/dxa`, the same rule.
+- **`isExploreRecord(item)`** (V13): a record with no `project_id`, not the item's legacy key.
+- **`projectHomeSite(item)` replaces `projectCode(item)`** (V13): the site the record's project is published on, from the manifest. The exhibition sheet's "Architect(s) / Masterbuilder(s)" row reads it (`islamicart`, as ISL and EPM did).
+- **`siblingUrl`** links only the address the package ships (`url`, every exhibition package since inventory-app pass 6); the legacy-host fallback is removed.
+- **`useLegacyCountryCodes`** (V12, W1r; galleries and exhibitions): a timeline's country is its `country_id` through countries.json (every package lists each timeline country with `iso_code`); the timeline's legacy key is no longer parsed.
 ## 2.35.0 (2026-12-06)
 
 ### Added

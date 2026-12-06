@@ -77,15 +77,17 @@ describe('useExhibitionData', () => {
     // tests/fixtures/data-package/manifest.json carries no `projects`
     // section, so every record — including the Explore one — reads null.
     expect(data.projectName({ project_id: 'proj-a' })).toBeNull()
-    expect(data.isExploreRecord({ backward_compatibility: 'mwnf3_explore:objects:Obj2' })).toBe(true)
-    expect(data.isExploreRecord({ backward_compatibility: 'mwnf3:objects:Obj1:eg' })).toBe(false)
+    // An Explore record is one with no project; the legacy key is not read.
+    expect(data.isExploreRecord({ project_id: null, backward_compatibility: 'mwnf3:objects:Obj1:eg' })).toBe(true)
+    expect(data.isExploreRecord({ project_id: 'proj-a', backward_compatibility: 'mwnf3_explore:objects:Obj2' })).toBe(false)
   })
 
   it('routes a museum and an institution partner differently', () => {
     const data = useExhibitionData()
-    const institution = { id: 'p1', type: 'institution', backward_compatibility: 'mwnf3:institutions:Mon01:sy' }
+    const institution = { id: 'p1', type: 'institution', own_project: { id: 'proj-isl' } }
     expect(data.isInstitution(institution)).toBe(true)
-    expect(data.isInstitution({ type: 'museum', backward_compatibility: 'mwnf3:museums:Mus01:eg' })).toBe(false)
+    expect(data.isInstitution({ id: 'p3', type: 'institution' })).toBe(true)
+    expect(data.isInstitution({ type: 'museum', backward_compatibility: 'mwnf3:institutions:Mon01:sy' })).toBe(false)
     expect(data.partnerRoute(institution)).toEqual({ name: 'institution', params: { id: 'p1' } })
     expect(data.partnerRoute({ id: 'p1', type: 'museum' })).toEqual({ name: 'partner', params: { id: 'p1' } })
     expect(data.partnerObjectsRoute(institution, 2)).toEqual({
@@ -95,7 +97,8 @@ describe('useExhibitionData', () => {
 
   it('opens a Sharing History partner as a partner, though the package types it an institution', () => {
     const data = useExhibitionData()
-    const partner = { id: 'p2', type: 'institution', backward_compatibility: 'mwnf3_sharing_history:sh_partners:lb_01' }
+    // Its own project is published on Sharing History (the manifest's home_site).
+    const partner = { id: 'p2', type: 'institution', own_project: { id: 'proj-sh' }, backward_compatibility: 'mwnf3:institutions:Mon01:sy' }
     expect(data.isInstitution(partner)).toBe(false)
     expect(data.partnerRoute(partner)).toEqual({ name: 'partner', params: { id: 'p2' } })
     expect(data.partnerObjectsRoute(partner)).toEqual({ name: 'partner-objects', params: { id: 'p2' }, query: {} })
@@ -106,12 +109,12 @@ describe('useExhibitionData', () => {
     expect(data.siblingSites.value.map((s) => s.id)).toEqual(['sib-1'])
   })
 
-  it("links a sibling to the address the package ships, else its legacy host's new site (inventory-app pass 6)", () => {
+  it('links a sibling to the address the package ships, and never to its legacy host', () => {
     const data = useExhibitionData()
     expect(data.siblingUrl({ url: 'https://water-in-islam.example.org/', legacy_host: 'old.example.org' }))
       .toBe('https://water-in-islam.example.org/')
     expect(data.siblingUrl({})).toBeNull()
-    expect(data.siblingUrl({ legacy_host: 'old.example.org' })).toBeTruthy()
+    expect(data.siblingUrl({ legacy_host: 'old.example.org' })).toBeNull()
   })
 
   it('resolves a country by its legacy two-letter code', () => {

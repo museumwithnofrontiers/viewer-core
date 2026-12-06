@@ -5,7 +5,7 @@ import { useDataPackage } from '../../composables/useDataPackage.js'
 import { byId, entityRef } from '../../composables/useEntities.js'
 import { projectLabel } from '../../conventions.js'
 import { useLegacyCountryCodes } from '../countryCodes.js'
-import { toNewSite, withScheme } from '../../legacySites.js'
+import { isMonumentOwner } from './partnerKind.js'
 
 // The data layer every DXA exhibition site (the-use-of-colours-in-art,
 // water-in-islam, …) wrote for itself: the entities an exhibition reads,
@@ -162,12 +162,14 @@ export function useExhibitionData(config = {}) {
 
   // Institutions (monument owners) and museums both live in partners.json.
   // Legacy's /partners lists every owner once (MWNF-621), and its client
-  // opens the institution's pages only for a record of legacy's mwnf3
-  // institutions table: a Sharing History partner is a partner whatever it
-  // holds, though the package types one holding monuments as an institution.
-  const INSTITUTIONS_TABLE = 'mwnf3:institutions:'
+  // opens the institution's pages only for a monument owner: a Sharing
+  // History partner is a partner whatever it holds, though the package types
+  // one holding monuments as an institution. So an institution opens as one
+  // unless its own project is Sharing History's (the manifest's `home_site`
+  // for the partner's `own_project`), read from the package, never from the
+  // partner's legacy key (dxa-exhibition pass 8, V11).
   function isInstitution(partner) {
-    return String(partner?.backward_compatibility ?? '').startsWith(INSTITUTIONS_TABLE)
+    return isMonumentOwner(partner, manifest)
   }
 
   function partnerRoute(partner) {
@@ -199,8 +201,8 @@ export function useExhibitionData(config = {}) {
   // (`dataset.config.js`'s `projectColors`, read by the site's `ItemSheet`).
 
   // Some members have no `project_id` at all: they come from the Explore
-  // monuments database rather than from a project, which is why provenance
-  // has to be read from the keyspace here instead of from a field. Legacy
+  // monuments database rather than from a project, and a record with no
+  // project is how the package says so (dxa-exhibition pass 8, V13). Legacy
   // still coloured them and still printed an empty project name, so its
   // citation read `"…" in , Museum With No Frontiers, …` with a hole in it.
   // The colour is reproduced (the site's own `.mwnf-chip--Explore` rule);
@@ -208,7 +210,7 @@ export function useExhibitionData(config = {}) {
   // it is a rendering fault rather than a faithful copy. The line is
   // dropped instead.
   function isExploreRecord(item) {
-    return (item?.backward_compatibility ?? '').startsWith('mwnf3_explore:')
+    return Boolean(item) && !item.project_id
   }
 
   /** `null` for a record with no project (the Explore case) or whose
@@ -217,11 +219,11 @@ export function useExhibitionData(config = {}) {
     return projectLabel(manifest, item?.project_id, lang)
   }
 
-  /** The record's project by its legacy code (`ISL`, `EPM`), which legacy's
-   * sheet keyed some labels on; '' when the manifest does not carry it. */
-  function projectCode(item) {
-    const key = manifest?.projects?.[item?.project_id]?.backward_compatibility
-    return key ? String(key).split(':').pop().toUpperCase() : ''
+  /** The site the record's project is published on (`islamicart` for
+   * Discover Islamic Art's records), as the manifest names it; legacy's sheet
+   * keyed some labels on the project. `null` when the manifest does not say. */
+  function projectHomeSite(item) {
+    return manifest?.projects?.[item?.project_id]?.home_site ?? null
   }
 
   /** The exhibition's own per-language chrome text. */
@@ -253,11 +255,10 @@ export function useExhibitionData(config = {}) {
   )
 
   // A sibling links to its site: the address the package ships (`url`,
-  // inventory-app pass 6, as the galleries'), else, for an older package,
-  // its legacy host turned into the new site's address (inventory-app#2482).
+  // inventory-app pass 6, as the galleries'); one without an address is
+  // named but not linked.
   function siblingUrl(sibling) {
-    if (sibling?.url) return sibling.url
-    return sibling?.legacy_host ? toNewSite(withScheme(sibling.legacy_host)) : null
+    return sibling?.url || null
   }
 
   return {
@@ -270,7 +271,7 @@ export function useExhibitionData(config = {}) {
     chromeImage,
     partnerById, countryById, tagById, dynastyById, glossaryById, languageByCode,
     countryByCode, countryLabelFromCode, countryIdForCode, countryLabel,
-    itemRoute, isInstitution, partnerRoute, partnerObjectsRoute, projectCode,
+    itemRoute, isInstitution, partnerRoute, partnerObjectsRoute, projectHomeSite,
     isExploreRecord, projectName,
     exhibitionTitle, exhibitionSubtitle, exhibitionHeadline, bannerCaption,
     siblingSites, siblingUrl,

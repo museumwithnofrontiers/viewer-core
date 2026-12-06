@@ -1,12 +1,42 @@
 {
   "dataset": "fixture",
-  "languages": ["en", "fr", "de"],
+  "languages": [
+    "en",
+    "fr",
+    "de"
+  ],
   "site": {
     "languages": [
-      { "code": "fr", "label": "Français" },
-      { "code": "en", "label": "English" },
-      { "code": "de", "label": "Deutsch" }
+      {
+        "code": "fr",
+        "label": "Français"
+      },
+      {
+        "code": "en",
+        "label": "English"
+      },
+      {
+        "code": "de",
+        "label": "Deutsch"
+      }
     ],
-    "names": { "en": "Fixture Museum", "fr": "Musée fictif" }
+    "names": {
+      "en": "Fixture Museum",
+      "fr": "Musée fictif"
+    }
+  },
+  "projects": {
+    "proj-sh": {
+      "name": {
+        "en": "Sharing History"
+      },
+      "home_site": "sharinghistory"
+    },
+    "proj-isl": {
+      "name": {
+        "en": "Discover Islamic Art"
+      },
+      "home_site": "islamicart"
+    }
   }
 }

@@ -33,13 +33,13 @@ import { artistLine, pictureCredits, picturesInLanguage, recordArtist } from '..
  * The exhibition's item-sheet spec, over its data layer's `data`.
  *
  * Reads `data.defaultLang`, `data.itemRoute`, `data.labelOf`,
- * `data.mdInline`, `data.mdStrip`, `data.partnerById`, `data.projectCode`,
+ * `data.mdInline`, `data.mdStrip`, `data.partnerById`, `data.projectHomeSite`,
  * `data.projectName`, `data.tr`, `data.translations`. `config` carries
  * nothing today.
  */
 export function useExhibitionSheet(data, config = {}) {
   void config
-  const { defaultLang, itemRoute, labelOf, mdInline, mdStrip, partnerById, projectCode, projectName, tr, translations } = data
+  const { defaultLang, itemRoute, labelOf, mdInline, mdStrip, partnerById, projectHomeSite, projectName, tr, translations } = data
 
   const bothDescriptions = (c) => Boolean(c.text.description) && Boolean(c.text.short_description)
 
@@ -55,7 +55,9 @@ export function useExhibitionSheet(data, config = {}) {
   // for a Discover Islamic Art or Explore record and "Artists" otherwise.
   const monument = (c) => c.record.type === 'monument'
   const object = (c) => !monument(c)
-  const islamicArt = (c) => ['ISL', 'EPM'].includes(projectCode(c.record))
+  // A Discover Islamic Art record: its project is published on islamicart
+  // (the manifest's home site; ISL and EPM, as legacy keyed it).
+  const islamicArt = (c) => projectHomeSite(c.record) === 'islamicart'
 
   const fields = [
     { key: 'name', label: 'sheet.field.name', value: 'name', when: object },

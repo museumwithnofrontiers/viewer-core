@@ -55,19 +55,12 @@ const regionNames = (() => {
 export function useLegacyCountryCodes({ countries, countryById, timelines, labelOf }) {
   const countryIdSet = computed(() => new Set((countries.value ?? []).map((c) => c.id)))
 
-  // A lookup, not a parse. The fallback exists only for the regressed-package
-  // case described above, and it must agree with GLOBAL_TIMELINE_LIKE_PATTERNS
-  // in the exporter's timeline exporter: the country sits after the literal
-  // `country` segment in BOTH keyspaces (`mwnf3:hcr:country:<cc>` and
-  // `mwnf3_sharing_history:sh_hcr:country:<cc>:exhibition:2`), and it is the
-  // last segment in only the first — taking the last one yields `2` on the
-  // second.
+  // A lookup, not a parse: the timeline's own `country_id`, through
+  // countries.json, which lists every timeline country (dxa-exhibition pass 8,
+  // V12/W1r: the timeline's legacy key is no longer read). A timeline with no
+  // country (an exhibition's own) has no code.
   function legacyCodeOf(timeline) {
-    const fromPackage = countryUrlCode(countryById.value.get(timeline.country_id))
-    if (fromPackage) return fromPackage
-    const parts = (timeline.backward_compatibility ?? '').split(':')
-    const at = parts.indexOf('country')
-    return (at >= 0 ? parts[at + 1] : null) || timeline.country_id
+    return countryUrlCode(countryById.value.get(timeline.country_id)) || timeline.country_id
   }
 
   function nameFor(timeline) {
