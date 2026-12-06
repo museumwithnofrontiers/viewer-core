@@ -160,7 +160,7 @@ What a website's `main.js` still writes, and why it cannot move here:
 | `site.origin` | string | no | the absolute origin this build is deployed at, base path included when there is one (`https://metanull.github.io/islamicart`, no trailing slash) — declared once here rather than baked into the package, since the package cannot know where it will be served; read by [`sourceUrl()`](#the-declaration-outside-a-component) |
 | `site.legacyHost` | string | no | the legacy host this site replaces (`books.museumwnf.org`): once that host points at the site, an old address on it (`/book/5/en`) opens the page it names (see [Old addresses](#old-addresses-at-the-domain-switch)); nothing without it |
 | `site.slug` | string | no | the site's slug, as in the exporters' instance files; defaults to the last segment of `site.origin`. The global search's link sends it as `from` |
-| `globalSearch` | `true` or `{ url }` | no | **off by default.** Turns on the link to the global search (inventory-app M15, ADR 005): `true` for its default address (`GLOBAL_SEARCH_URL`), `{ url }` for another https address. viewer-layout's header then shows its search box. The parity check turns it on for the sites whose legacy had a similar feature |
+| `globalSearch` | `true` or `{ url?, site? }` | no | **off by default.** Turns on the link to the global search (inventory-app M15, ADR 005): `true` for its default address (`GLOBAL_SEARCH_URL`), `{ url }` for another https address; `site: true` (with or without `url`) also sends this site's slug as `site`, so the search starts narrowed to this site's items, legacy's Database default. viewer-layout's header then shows its search box. The parity check turns it on for the sites whose legacy had a similar feature |
 
 `dataset.config.js` is the whole declaration of a website. Before it mounts,
 a website reads nothing from its data package but `manifest.json`; it reads
@@ -589,7 +589,7 @@ below for whichever future site needs its own).
 | `mediaUrl(path, size = 'hi_res')` | `${config.media.legacyHost}/${size}/${path}` for a legacy media path the package carries; an address is returned as it is |
 | `useSiteRights()` | `{ holder, termsUrl, attribution }` from the data package's `manifest.rights`; a package with no such block offers no holder or attribution, and `termsUrl` falls back to `mwnfLinks.legalNotice` |
 | `sourceUrl(route)` | `${config.site.origin}/#${path}` for `route` — a route already resolved (its `fullPath` read as it is) or a raw location the installed router resolves; null when the website declares no `site.origin` |
-| `globalSearchUrl({ q, lang })` | the global search's address for `q` in `lang`, with this site's slug as `from`; null unless the site sets `globalSearch`. It never takes an address from content: the search site accepts only slugs from its own list of sites |
+| `globalSearchUrl({ q, lang })` | the global search's address for `q` in `lang`, with this site's slug as `from` (and as `site` with `globalSearch.site: true`); null unless the site sets `globalSearch`. It never takes an address from content: the search site accepts only slugs from its own list of sites |
 | `useGlobalSearch()` | `{ enabled, url(q, lang) }` for a component, such as viewer-layout's search box |
 | `siteSlug()` | this site's slug: `site.slug`, else the last segment of `site.origin`; null when neither is a valid slug |
 

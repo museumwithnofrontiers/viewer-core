@@ -33,6 +33,16 @@ describe('globalSearchUrl', () => {
     }
   })
 
+  it("with site: true, starts the search narrowed to the site's own items", () => {
+    expect(globalSearchUrl({ q: 'x' }, site({ globalSearch: { site: true } }))).toBe(`${GLOBAL_SEARCH_URL}#/?q=x&from=ceramics&site=ceramics`)
+    expect(globalSearchUrl({ q: 'x' }, site({ globalSearch: { url: 'https://example.org/search', site: true } }))).toBe(
+      'https://example.org/search/#/?q=x&from=ceramics&site=ceramics'
+    )
+    // Only true narrows; a slug it cannot be sure of narrows nothing.
+    expect(globalSearchUrl({ q: 'x' }, site({ globalSearch: { site: 'baroqueart' } }))).toBeNull()
+    expect(globalSearchUrl({ q: 'x' }, { site: { origin: 'https://www.example.org' }, globalSearch: { site: true } })).toBe(`${GLOBAL_SEARCH_URL}#/?q=x`)
+  })
+
   it('leaves out a slug it cannot be sure of', () => {
     const config = { site: { origin: 'https://www.example.org' }, globalSearch: true }
     expect(globalSearchUrl({ q: 'x' }, config)).toBe(`${GLOBAL_SEARCH_URL}#/?q=x`)

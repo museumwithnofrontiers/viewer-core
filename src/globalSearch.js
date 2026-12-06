@@ -6,10 +6,14 @@ import { useSiteConfig } from './siteConfig.js'
 //
 //   globalSearch: true                                     // the default address
 //   globalSearch: { url: 'https://example.org/search/' }   // another address
+//   globalSearch: { site: true }                           // search this site's items first
 //
 // The link carries the text, the language and this site's own slug as `from`,
-// and nothing else: the search site accepts a slug only if it is in its list
-// of sites, never an address, so no parameter can send a visitor elsewhere.
+// and, with `site: true`, the same slug as `site`, so the search starts
+// narrowed to this site's items (a visitor can widen it there): the default
+// of legacy's own Database search (Baroque Art D2, S24). Nothing else: the
+// search site accepts a slug only if it is in its list of sites, never an
+// address, so no parameter can send a visitor elsewhere.
 
 /** Where the search site is served, unless a site's config names another. */
 export const GLOBAL_SEARCH_URL = 'https://museumwithnofrontiers.github.io/search/'
@@ -20,6 +24,7 @@ const LANGUAGE = /^[a-z]{2}$/
 
 function searchBase(setting) {
   if (setting === true) return GLOBAL_SEARCH_URL
+  if (setting && typeof setting === 'object' && setting.url === undefined && setting.site === true) return GLOBAL_SEARCH_URL
   if (setting && typeof setting === 'object' && typeof setting.url === 'string') {
     let url
     try {
@@ -60,6 +65,7 @@ export function globalSearchUrl({ q = '', lang = '' } = {}, config = useSiteConf
   if (LANGUAGE.test(String(lang))) params.set('lang', String(lang))
   const from = siteSlug(config)
   if (from) params.set('from', from)
+  if (from && config?.globalSearch?.site === true) params.set('site', from)
   const query = params.toString()
   return `${base}#/${query ? `?${query}` : ''}`
 }
