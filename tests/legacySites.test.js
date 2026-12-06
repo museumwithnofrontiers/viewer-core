@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { setSiteConfig } from '../src/siteConfig.js'
 import { LEGACY_SITES, legacyAddressRoute, openLegacyAddress, toNewSite, watchNewSiteLinks, withScheme } from '../src/legacySites.js'
-import { legacyRecordId } from '../src/legacyIds.js'
 import { md } from '../src/index.js'
 
 // A link to a legacy MWNF site that has a new one goes to the new site
@@ -27,14 +26,14 @@ describe('toNewSite', () => {
     expect(toNewSite('https://sharinghistory.museumwnf.org/about_team.php')).toBe(`${NEW}/sharinghistory/#/about/team`)
   })
 
-  // The ids are the published packages' own: publications-data's book
-  // `mwnf3:bookbase:5`, travels-data's trail `mwnf3_travels:trail:IAM:dz:1`
-  // and itinerary `mwnf3_travels:itinerary:IAM:tn:1:I`.
+  // A book page keeps its address: the Publications site opens it from its
+  // own fixed list (its `legacyRoutes`), so no id is worked out here. The
+  // Travels ids are the published package's own: travels-data's trail
+  // `mwnf3_travels:trail:IAM:dz:1` and itinerary `mwnf3_travels:itinerary:IAM:tn:1:I`.
   it('sends a legacy book, a category and a search to the Publications site', () => {
-    const book = '4a74f98f-eeaf-53ea-9c47-c31ebc1c8cfb'
     expect(toNewSite('https://books.museumwnf.org/')).toBe(`${NEW}/publications/#/`)
-    expect(toNewSite('https://books.museumwnf.org/book/5/en')).toBe(`${NEW}/publications/#/publication/${book}/en`)
-    expect(toNewSite('https://books.museumwnf.org/book/5')).toBe(`${NEW}/publications/#/publication/${book}`)
+    expect(toNewSite('https://books.museumwnf.org/book/5/en')).toBe(`${NEW}/publications/#/book/5/en`)
+    expect(toNewSite('https://books.museumwnf.org/book/5')).toBe(`${NEW}/publications/#/book/5`)
     expect(toNewSite('https://books.museumwnf.org/category/travel-books/2')).toBe(`${NEW}/publications/#/category/travel-books?page=2`)
     expect(toNewSite('https://books.museumwnf.org/category/new/1')).toBe(`${NEW}/publications/#/category/new`)
     expect(toNewSite('https://books.museumwnf.org/results?title=light&c=x')).toBe(`${NEW}/publications/#/results?title=light`)
@@ -167,10 +166,8 @@ describe('Markdown links to legacy sites', () => {
 })
 
 describe('legacyAddressRoute', () => {
-  const book = legacyRecordId('publication', 'mwnf3:bookbase:5')
-
   it("gives the new site's route of a legacy address, without needing the site's origin", () => {
-    expect(legacyAddressRoute('https://books.museumwnf.org/book/5/en')).toBe(`/publication/${book}/en`)
+    expect(legacyAddressRoute('https://books.museumwnf.org/book/5/EN')).toBe('/book/5/en')
     expect(legacyAddressRoute('https://books.museumwnf.org/category/travel-books/2')).toBe('/category/travel-books?page=2')
   })
 
@@ -181,9 +178,7 @@ describe('legacyAddressRoute', () => {
   })
 })
 
-describe('openLegacyAddress', () => {
-  const book = legacyRecordId('publication', 'mwnf3:bookbase:5')
-  const site = { origin: 'https://books.museumwnf.org', legacyHost: 'books.museumwnf.org' }
+describe('openLegacyAddress', () => {  const site = { origin: 'https://books.museumwnf.org', legacyHost: 'books.museumwnf.org' }
   const fakeWindow = (href) => {
     const url = new URL(href)
     const win = {
@@ -196,14 +191,14 @@ describe('openLegacyAddress', () => {
 
   it("moves an old link onto the route it names, before the router reads it", () => {
     const win = fakeWindow('https://books.museumwnf.org/book/5/en')
-    expect(openLegacyAddress(site, win)).toBe(`/#/publication/${book}/en`)
-    expect(win.moved).toBe(`/#/publication/${book}/en`)
+    expect(openLegacyAddress(site, win)).toBe('/#/book/5/en')
+    expect(win.moved).toBe('/#/book/5/en')
   })
 
   it("keeps the build's base path", () => {
     const win = fakeWindow('https://museumwithnofrontiers.github.io/publications/book/5')
     const atPages = { origin: 'https://museumwithnofrontiers.github.io/publications', legacyHost: 'books.museumwnf.org' }
-    expect(openLegacyAddress(atPages, win)).toBe(`/publications/#/publication/${book}`)
+    expect(openLegacyAddress(atPages, win)).toBe('/publications/#/book/5')
   })
 
   it('sends an old address that names nothing to the not-found page', () => {
