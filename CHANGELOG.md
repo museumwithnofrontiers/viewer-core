@@ -1,3 +1,11 @@
+## 2.38.0 (2026-12-06)
+
+DXA exhibitions pass 8: an old collection link with a legacy country code resolves.
+
+### Fixed
+
+- **`useExhibitionCollection`**'s country facet has a `canonical`, as the galleries' has. An old `?country=uk` becomes the ISO code the facet carries through `countryIdForCode`, which reads the site's `legacyPaths.countries`, and the filter summary names the country. Before, a legacy code that is not the ISO one matched nothing.
+
 ## 2.37.0 (2026-12-06)
 
 DXA galleries pass 8: the gallery data layer reads no legacy key, order or host; old addresses resolve through each site's own fixed lists.

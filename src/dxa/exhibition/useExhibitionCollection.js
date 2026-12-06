@@ -67,6 +67,10 @@ export function useExhibitionCollection(data, config = {}) {
       // the galleries do; else the legacy code. `countryIdForCode` takes both.
       values: (item) => countryUrlCode(countryById.value.get(item.country_id)),
       label: (code) => labelOf('countries', countryIdForCode(code)),
+      // An old link's legacy code (`?country=uk`) becomes the ISO code the
+      // facet carries, through `countryIdForCode` (the site's own
+      // `legacyPaths.countries`), as the galleries do.
+      canonical: (code) => countryUrlCode(countryById.value.get(countryIdForCode(code))),
     },
     ...Object.fromEntries(
       FACET_CATEGORIES.map((category) => [
@@ -147,7 +151,7 @@ export function useExhibitionCollection(data, config = {}) {
   /** The filter summary line legacy printed as "Collection | <selections>". */
   function filterSummary(filters, t) {
     const parts = []
-    if (filters.country) parts.push(labelOf('countries', countryIdForCode(filters.country)))
+    if (filters.country) parts.push(labelOf('countries', countryIdForCode(FACETS.country.canonical(filters.country) ?? filters.country)))
     for (const key of FACET_CATEGORIES) if (filters[key]) parts.push(tagLabel(filters[key]))
     if (filters.from) parts.push(`${t('catalogue.filter.from')} ${filters.from}`)
     if (filters.to) parts.push(`${t('catalogue.filter.to')} ${filters.to}`)

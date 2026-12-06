@@ -237,6 +237,20 @@ describe('a package built from the inventory\'s own data (inventory-app#2727)', 
     }
   })
 
+  it("reads an old link's legacy country code through the site's own legacyPaths.countries", () => {
+    const collection = useExhibitionCollection(makeData())
+    expect(collection.FACETS.country.canonical('eg')).toBe('eg')
+    expect(collection.FACETS.country.canonical('xx')).toBeNull()
+    setSiteConfig({ legacyPaths: { countries: { xx: 'c-sy' } } })
+    try {
+      expect(collection.FACETS.country.canonical('xx')).toBe('sy')
+      expect(collection.FACETS.country.canonical('eg')).toBe('eg')
+      expect(collection.FACETS.country.canonical('zz')).toBeNull()
+    } finally {
+      setSiteConfig({})
+    }
+  })
+
   it("reads a legacy facet value in an old link only through the site's own legacyPaths.tags", () => {
     const collection = useExhibitionCollection(makeData())
     // The tag's legacy_tag_id is not read: without the site's list, '42' is nothing.
