@@ -1,3 +1,4 @@
+import { useSiteConfig } from '../../siteConfig.js'
 import { DATE_MODE, FACET_CATEGORIES, PAGE_SIZE } from '../shared.js'
 import { countryUrlCode } from '../countryCodes.js'
 
@@ -23,34 +24,41 @@ export { DATE_MODE, FACET_CATEGORIES, FACET_LABEL_KEYS, PAGE_SIZE, useFacetLabel
  * The exhibition's collection spec, over its own data layer's `data` (the
  * return value of {@link import('./useExhibitionData.js').useExhibitionData}).
  *
- * Reads `data.tags`, `data.countryById`, `data.tagById`, `data.itemById`,
+ * Reads `data.countryById`, `data.tagById`, `data.itemById`,
  * `data.labelOf`, `data.itemRoute`, `data.tr`, `data.defaultLang`,
- * `data.mdInline`, `data.projectName`, `data.countryIdForCode`. `config`
- * carries nothing today.
+ * `data.mdInline`, `data.projectName`, `data.countryIdForCode`, and the
+ * site's own `legacyPaths.tags` (`useSiteConfig()`). `config` carries
+ * nothing today.
  */
 export function useExhibitionCollection(data, config = {}) {
   void config
   const {
-    tags, countryById, tagById, itemById, labelOf, itemRoute, tr, defaultLang, mdInline, projectName, countryIdForCode,
+    countryById, tagById, itemById, labelOf, itemRoute, tr, defaultLang, mdInline, projectName, countryIdForCode,
   } = data
 
   // ── What the URL carries ─────────────────────────────────────────────
   //
-  // The legacy 2-letter country code for `country` (the data layer's
-  // `countryIdForCode`), the legacy tag id for a facet: the values legacy's
-  // URLs carried, so a link shared then still resolves now.
+  // The 2-letter country code for `country` (the data layer's
+  // `countryIdForCode`), the tag's id for a facet — the gallery family's
+  // rule. A legacy facet value in an old link (`?type=42`) is looked up in
+  // the site's own fixed list (`legacyPaths.tags`, viewer-layout's
+  // `exhibitionConfig`) and becomes the tag's id; the package's tags carry
+  // no legacy key to read.
 
-  // A tag a package built from the inventory's own data ships has no legacy
-  // id (inventory-app#2727): its facet value is the tag's own id.
-  const tagKey = (tag) => tag.legacy_tag_id ?? tag.id
+  /** A facet value as the tag's id: the id itself, or a legacy value the site's list knows. */
+  function tagId(value) {
+    if (!value) return null
+    if (tagById.value.has(value)) return value
+    return useSiteConfig().legacyPaths?.tags?.[value] ?? null
+  }
 
-  function tagLabelForLegacy(legacyId) {
-    return (tags.value ?? []).find((t) => tagKey(t) === legacyId)?.label ?? legacyId
+  function tagLabel(value) {
+    return tagById.value.get(tagId(value))?.label ?? value
   }
 
   /**
    * The facet spec for viewer-core's `useFacets`: the country by code, each
-   * tag category by legacy id, labels upper-cased on the first letter as
+   * tag category by the tag's id, labels upper-cased on the first letter as
    * legacy printed them.
    */
   const FACETS = {
@@ -68,8 +76,9 @@ export function useExhibitionCollection(data, config = {}) {
             (item.tag_ids ?? [])
               .map((id) => tagById.value.get(id))
               .filter((tag) => tag && tag.category === category)
-              .map(tagKey),
-          label: tagLabelForLegacy,
+              .map((tag) => tag.id),
+          label: tagLabel,
+          canonical: tagId,
           capitalize: true,
         },
       ]),
@@ -139,7 +148,7 @@ export function useExhibitionCollection(data, config = {}) {
   function filterSummary(filters, t) {
     const parts = []
     if (filters.country) parts.push(labelOf('countries', countryIdForCode(filters.country)))
-    for (const key of FACET_CATEGORIES) if (filters[key]) parts.push(tagLabelForLegacy(filters[key]))
+    for (const key of FACET_CATEGORIES) if (filters[key]) parts.push(tagLabel(filters[key]))
     if (filters.from) parts.push(`${t('catalogue.filter.from')} ${filters.from}`)
     if (filters.to) parts.push(`${t('catalogue.filter.to')} ${filters.to}`)
     return parts.filter(Boolean).join(' | ')
@@ -175,5 +184,9 @@ export function useExhibitionCollection(data, config = {}) {
     ],
   }
 
-  return { FACETS, haystack, tile, collectionResults, countryIdForCode, tagLabelForLegacy }
+  return {
+    FACETS, haystack, tile, collectionResults, countryIdForCode, tagId, tagLabel,
+    /** @deprecated since 2.33.0: `tagLabel`, which takes the tag id (or a legacy value the site list knows). */
+    tagLabelForLegacy: tagLabel,
+  }
 }

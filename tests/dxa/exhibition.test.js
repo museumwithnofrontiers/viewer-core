@@ -219,21 +219,40 @@ describe('useExhibitionTimeline', () => {
 })
 
 describe('a package built from the inventory\'s own data (inventory-app#2727)', () => {
-  it("keys a tag facet on the tag's own id when the tag has no legacy id", () => {
+  it("keys a tag facet on the tag's own id, whether or not the tag has a legacy id", () => {
     const saved = tags.value
     tags.value = [...saved, { id: 't-lamp', category: 'type', label: 'Lamp' }]
     const savedItem = items.value[1]
     items.value = [items.value[0], { ...savedItem, tag_ids: ['t-lamp'] }]
     try {
       const collection = useExhibitionCollection(makeData())
-      expect(collection.FACETS.type.values(items.value[0])).toEqual(['42'])
+      expect(collection.FACETS.type.values(items.value[0])).toEqual(['t-bowl'])
       expect(collection.FACETS.type.values(items.value[1])).toEqual(['t-lamp'])
-      expect(collection.tagLabelForLegacy('t-lamp')).toBe('Lamp')
-      expect(collection.tagLabelForLegacy('42')).toBe('Bowl')
+      expect(collection.tagId('t-lamp')).toBe('t-lamp')
+      expect(collection.tagLabel('t-lamp')).toBe('Lamp')
+      expect(collection.tagLabelForLegacy).toBe(collection.tagLabel)
     } finally {
       tags.value = saved
       items.value = [items.value[0], savedItem]
     }
+  })
+
+  it("reads a legacy facet value in an old link only through the site's own legacyPaths.tags", () => {
+    const collection = useExhibitionCollection(makeData())
+    // The tag's legacy_tag_id is not read: without the site's list, '42' is nothing.
+    expect(collection.tagId('42')).toBeNull()
+    expect(collection.FACETS.type.canonical('42')).toBeNull()
+    expect(collection.tagLabel('42')).toBe('42')
+    setSiteConfig({ legacyPaths: { tags: { 42: 't-bowl' } } })
+    try {
+      expect(collection.FACETS.type.canonical('42')).toBe('t-bowl')
+      expect(collection.FACETS.type.canonical('t-bowl')).toBe('t-bowl')
+      expect(collection.tagLabel('42')).toBe('Bowl')
+      expect(collection.tagId('99')).toBeNull()
+    } finally {
+      setSiteConfig({})
+    }
+    expect(collection.tagLabel('nope')).toBe('nope')
   })
 
   it("reads a `source: 'site'` timeline row as the site's own chronology", () => {
