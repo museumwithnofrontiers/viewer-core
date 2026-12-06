@@ -30,6 +30,7 @@ export { useGallerySheet } from './gallery/useGallerySheet.js'
 export { useGalleryItemDetail } from './gallery/useGalleryItemDetail.js'
 
 export { useExhibitionData } from './exhibition/useExhibitionData.js'
+export { isMonumentOwner } from './exhibition/partnerKind.js'
 export { useExhibitionCollection } from './exhibition/useExhibitionCollection.js'
 export { useExhibitionTimeline } from './exhibition/useExhibitionTimeline.js'
 export { useExhibitionPartner } from './exhibition/useExhibitionPartner.js'

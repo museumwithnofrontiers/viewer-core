@@ -79,7 +79,7 @@ function makeData(exhibitionOverrides = {}) {
     ...useLegacyCountryCodes({ countries, countryById, timelines, labelOf }),
     itemRoute: (item) => ({ name: 'item', params: { id: item.id } }),
     projectName: (item, lang = 'en') => manifest.projects[item?.project_id]?.name?.[lang] ?? null,
-    projectCode: (item) => (item?.project_id === 'proj-isl' ? 'ISL' : ''),
+    projectHomeSite: (item) => (item?.project_id === 'proj-isl' ? 'islamicart' : null),
     isHiddenPartner: (partner) => partner?.id === 'hidden-1',
     isExploreRecord: (item) => !item?.project_id,
     dynastyById: computed(() => new Map()),
