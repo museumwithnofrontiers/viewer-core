@@ -196,8 +196,9 @@ export function pictureCredits(picture, language) {
 /**
  * The pictures a page in `language` shows. Legacy listed a picture on a page
  * only where it had a row in that language, empty or not; a package carries
- * those languages per picture (`languages`). A package exported before them
- * has no such list, and every picture shows, as before.
+ * those languages per picture (`languages`; every family whose legacy kept
+ * pictures per language ships them, Baroque Art included). A family whose
+ * legacy kept none (Explore, Travels) ships no list, and every picture shows.
  */
 export function picturesInLanguage(pictures, language) {
   return (pictures ?? []).filter((picture) => !Array.isArray(picture?.languages) || picture.languages.includes(language))

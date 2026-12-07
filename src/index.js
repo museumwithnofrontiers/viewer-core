@@ -8,7 +8,7 @@ export {
   SEARCH_LANGUAGE_KEY, searchFieldLabel, searchFieldOptions, searchFields, searchRowKeys, searchRows, searchSummary, searchedFor,
   useFieldSearch, useSearchFieldOptions,
 } from './catalogue/fieldSearch.js'
-export { collate, useLegacySearch } from './catalogue/legacySearch.js'
+export { collate } from './catalogue/collate.js'
 export { useDataPackage } from './composables/useDataPackage.js'
 export { byId, entityRef, loadEntities, useEntities } from './composables/useEntities.js'
 export { resolveRecordLanguage, useRecordLanguage } from './composables/useRecordLanguage.js'
@@ -23,7 +23,6 @@ export { bindDisplayLanguage, displayLanguage } from './displayLanguage.js'
 export { siblingSiteUrl, sourceUrl, useSiteRights } from './rights.js'
 export { LEGACY_SITES, legacyAddressRoute, legacyAddressTarget, openLegacyAddress, toNewSite, watchNewSiteLinks, withScheme } from './legacySites.js'
 export { GLOBAL_SEARCH_URL, globalSearchUrl, siteSlug, useGlobalSearch } from './globalSearch.js'
-export { legacyRecordId } from './legacyIds.js'
 
 // The list pages: query state, pagination, facets, dates, keyword search.
 export { useListQuery } from './catalogue/listQuery.js'
