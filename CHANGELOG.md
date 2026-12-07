@@ -1,3 +1,17 @@
+## 3.0.0 (2026-12-07)
+
+Pass 12 (LK, V14): the last exports built for legacy keys go, in a major version. No site, viewer-layout or inventory-app tool imports them.
+
+### Removed
+
+- **`useLegacySearch`**: the standalone sites' legacy Database search (Decision D3). Every site searches through the global database search (viewer-layout's `StandaloneGlobalDatabaseSearch`); nothing called it.
+- **`legacyRecordId`** is no longer exported. It derived a record id from a legacy key; only the old-address rewrite (`toNewSite`, `legacyAddressRoute`) still uses it inside viewer-core, until the importer resolves the old links in the data (inventory-app item 2, V5/OA3).
+
+### Changed
+
+- **`collate`** moves to `src/catalogue/collate.js`; still exported from the package root, unchanged (viewer-layout's glossary spelling search calls it).
+- **`picturesInLanguage`** (W21): unchanged. Its comment now states the rule: every family whose legacy kept pictures per language ships `languages` (Baroque Art included); Explore and Travels ship none, and every picture shows.
+
 ## 2.39.0 (2026-12-07)
 
 Pass 10 (LK, V14, N14): the dead legacy-key decoders are removed; the overall MWNF Database link opens the global search (OD). No site, dxa-gallery or inventory-app tool imports them; viewer-layout 3.100.0 drops its last fallback to the gallery ones.
