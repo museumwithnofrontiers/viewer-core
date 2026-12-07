@@ -270,7 +270,7 @@ export function useExhibitionData(config = {}) {
     tr, md, mdInline, mdStrip, labelOf, loadEnglish, availableLanguages, loadTranslations, translations,
     chromeImage,
     partnerById, countryById, tagById, dynastyById, glossaryById, languageByCode,
-    countryByCode, countryLabelFromCode, countryIdForCode, countryLabel,
+    countryLabelFromCode, countryIdForCode, countryLabel,
     itemRoute, isInstitution, partnerRoute, partnerObjectsRoute, projectHomeSite,
     isExploreRecord, projectName,
     exhibitionTitle, exhibitionSubtitle, exhibitionHeadline, bannerCaption,

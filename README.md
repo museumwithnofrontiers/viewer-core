@@ -21,7 +21,6 @@ all the packages:
 | --- | --- | --- |
 | `@museumwnf/viewer-core` | engine and data layer | the application factory, the router and the texts runtime; the **data layer** — how a site reads its data package ([records](#records-useentities-the-standard-way-a-website-reads-them), [a website's data composable](#a-websites-data-composable), [`useDataPackage`](#usedatapackage--data-access-the-only-allowed-way-to-read-the-data-package)); the engines of list pages, timelines and record pages; the view-model builders the blocks of `@museumwnf/viewer-layout` are fed with ([record pages](#record-pages), [collection trees](#collection-trees), [partners](#partners)) |
 | `@museumwnf/viewer-core/dxa` | DXA family layer | the data composables of the gallery and the exhibition families ([below](#museumwnfviewer-coredxa)) |
-| `@museumwnf/viewer-core/legacy` | legacy address mapping | pure functions decoding `backward_compatibility` for legacy URL shapes |
 | `@museumwnf/viewer-core/legacy-addresses` | legacy MWNF addresses | `LEGACY_SITES`, `legacyAddressTarget(href)` → `{ slug, route } | null` and `legacyAddressRoute(href)` → its route: where a legacy MWNF address lands on the new sites. No Vue, router or DOM, so an exporter imports it in plain Node and ships its links already on the new sites; `toNewSite` draws every link of a website through it |
 | `@museumwnf/viewer-core/testing` | a website's tests | the shared smoke-test kit ([Testing a website](#testing-a-website)) |
 | `@museumwnf/viewer-core/vite` | a website's build | `defineViewerConfig` |
@@ -30,8 +29,8 @@ The root is generic: every kind of website reads its data through it — the
 standalone products, the scaffold of `website-template`, and the DXA
 family's own composables. A composable only the galleries or the
 exhibitions use belongs under `/dxa`, never in the root. The dependency runs
-one way: the root, `/legacy`, `/testing` and `/vite` never import from
-`/dxa`, and `/dxa` builds only on what the root and `/legacy` publish. A
+one way: the root, `/testing` and `/vite` never import from
+`/dxa`, and `/dxa` builds only on what the root publishes. A
 function that moves between entries keeps its old export as an alias until
 the websites have moved; a major release then removes it.
 
@@ -511,22 +510,6 @@ What each of the sites' former legacy-key usages reads now, from `manifest.proje
 | Search-scope include-EPM checkbox | the site's own `dataset.config.js` scope list (epic decision 5) |
 | Partner Museums/Institutions split | `partner.project_uuids` matched against a site-config list (epic decision 5) |
 
-### `@museumwnf/viewer-core/legacy`
-
-The DXA sites' legacy URL mappings, decoded from `backward_compatibility` —
-pure functions over plain lists, no Vue, so a site's own composable stays
-the reactive wrapper around its `partners` / `countries` / `items` refs. A
-separate entry point because only a site built against these legacy shapes
-needs it; the standalone sites never import it.
-
-| Export | Meaning |
-| --- | --- |
-| `partnerKey(partner, countries = [])` | `{ legacyId, countryCode }` from a partner's `backward_compatibility` — `mwnf3:museums:Mus21:ua` on the DXA sites, `mwnf3_sharing_history:sh_partners:at_01_d` on Sharing History, whose key carries the country as its own prefix rather than a fourth segment. `countries` is the fallback for a partner with no `backward_compatibility` at all: its `country_id` resolved to the country's own `code`. |
-| `partnerFromKey(partners, countries, countryCode, legacyId)` | the partner a legacy `/partner/:country/:id` route names, or null — `partnerKey` in reverse |
-| `itemFromUidPath(items, path)` | the item a legacy dbUid *path* names, or null — `backward_compatibility` with `:` swapped for `/`, matched case-insensitively (Sharing History stores its keys lowercase) |
-| `itemIdFromLegacyPaths(legacyPaths, path)` | the item id a dbUid path names in a package's `legacy_paths.json` (`items`, keyed by the path lower case); null for none, `undefined` when the package has no map |
-| `partnerIdFromLegacyPaths(legacyPaths, countryCode, legacyId)` | the partner id `legacy_paths.json`'s `partners` map gives `<country>/<legacy id>`; null for none, `undefined` without a map |
-
 ### `@museumwnf/viewer-core/dxa`
 
 This entry is the data half of the DXA family layer; the family's pages are
@@ -543,7 +526,7 @@ over the two: the difference between the families is real behaviour (the
 exhibition's per-language-build 404 gate, its own local-vs-country timeline
 switch, its manifest-driven citation line). A difference between two sites
 of one family is a `config` value, not a copy. Nothing outside `/dxa`
-imports from it; it builds only on what the root and `/legacy` publish.
+imports from it; it builds only on what the root publishes.
 
 A site composes its own data/catalogue/timeline/partner/sheet module from
 these, threading the `data` object one family's
@@ -571,7 +554,7 @@ below for whichever future site needs its own).
 
 | Export (gallery / exhibition) | Reads | Returns |
 | --- | --- | --- |
-| `useGalleryData(config)` / `useExhibitionData(config)` | `config.eager` (entity names `loadEnglish` loads eagerly; default the family's own list, the exhibition's also carrying `themes`) | the family's whole data layer: `tr`/`md`/`mdInline`/`mdStrip`/`labelOf`/`loadEnglish`/`translations`, every entity and lookup map (`items`, `partners`, `countries`, `tags`, `dynasties`, `timelines`, `timelineEvents`, …), the routes (`itemRoute`, `partnerRoute`, `partnerObjectsRoute`), the legacy URL wrappers (`itemFromUidPath`, `partnerFromKey` — gallery only; they look the address up in `legacy_paths.json` once `loadLegacyPaths()` has loaded it, else decode the legacy keys), the DXA legacy country code both ways (`countryIdForCode(code)`, idempotent on an id, and `countryLabel(countryId)`, one table the collection and the timeline both read), `chromeImage`, `manifest`, `defaultLang`, plus family-specific fields (gallery: `siblingGalleries`/`pickSiblings`; exhibition: `isHiddenPartner` (the site's `exhibition.hiddenPartners` when its config sets them, else the package's `hidden_partner_ids`), `isInstitution` (a partner typed an institution whose own project is not Sharing History's, by the manifest's `home_site`), `isExploreRecord` (no `project_id`), `projectHomeSite`, `projectName`, `exhibitionTitle`/`exhibitionSubtitle`/`exhibitionHeadline`/`bannerCaption`, `siblingSites`) |
+| `useGalleryData(config)` / `useExhibitionData(config)` | `config.eager` (entity names `loadEnglish` loads eagerly; default the family's own list, the exhibition's also carrying `themes`) | the family's whole data layer: `tr`/`md`/`mdInline`/`mdStrip`/`labelOf`/`loadEnglish`/`translations`, every entity and lookup map (`items`, `partners`, `countries`, `tags`, `dynasties`, `timelines`, `timelineEvents`, …), the routes (`itemRoute`, `partnerRoute`, `partnerObjectsRoute`), the DXA legacy country code both ways (`countryIdForCode(code)`, idempotent on an id, and `countryLabel(countryId)`, one table the collection and the timeline both read), `chromeImage`, `manifest`, `defaultLang`, plus family-specific fields (gallery: `siblingGalleries`/`pickSiblings`; exhibition: `isHiddenPartner` (the site's `exhibition.hiddenPartners` when its config sets them, else the package's `hidden_partner_ids`), `isInstitution` (a partner typed an institution whose own project is not Sharing History's, by the manifest's `home_site`), `isExploreRecord` (no `project_id`), `projectHomeSite`, `projectName`, `exhibitionTitle`/`exhibitionSubtitle`/`exhibitionHeadline`/`bannerCaption`, `siblingSites`) |
 | `useGalleryCollection(data, config)` / `useExhibitionCollection(data, config)` | the `data` object above; `config` unused today | `FACETS`, `tile(item, t)`, `collectionResults` (the `CatalogueResultsView` spec), plus the facet-value helpers (`countryIdForCode` — the data layer's —, `tagId` and `tagLabel`: a tag facet is keyed on the tag's own `id`, and a legacy value in an old link is read through the site's own `legacyPaths.tags` (`useSiteConfig()`), as the facet's `canonical`; exhibition's `tagLabelForLegacy` is a deprecated alias of `tagLabel`; gallery's own `hasEveryTag`) |
 | `useGalleryTimeline(data, collection, config)` / `useExhibitionTimeline(data, collection, config)` | `data`, the `collection` object above (for its `tile`); `config` unused today | the timeline specs (`timelineResults`/`timelineSpec`, `timelineGallery`/`timelineGallerySpec`), `timelineEvents` (viewer-core's `useTimelineEvents` engine — for an exhibition, the one its flags put in force, country or local), and the data layer's `countryLabel`/`countryIdForCode`; the gallery adds `timelineGalleryItems`, the exhibition `usesLocalTimeline` and `hasTimeline` for its local-vs-country chronology switch, decided by the site's `exhibition.timeline` (`'site'`, `'country'` or `false`) when its config sets one, else by the package's `has_timeline`/`has_country_timeline` |
 | `useGalleryPartner(data, collection, config)` / `useExhibitionPartner(data, config)` | `data`, and (gallery only) `collection` for its `tile` | `partnerList`/`partnerListSpec`, `partnerSheet`/`partnerSheetSpec`, and (gallery only) `partnerObjects` — the exhibition shape's `partnerSpecs.js` never carried an objects-page spec |

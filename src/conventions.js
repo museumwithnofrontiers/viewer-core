@@ -4,6 +4,7 @@ import { useI18n } from './i18n/index.js'
 import { entityRef } from './composables/useEntities.js'
 import { useDataPackage } from './composables/useDataPackage.js'
 import { resolveRecordLanguage } from './composables/useRecordLanguage.js'
+import { GLOBAL_SEARCH_URL } from './globalSearch.js'
 
 // Three small conventions each website had written for itself.
 
@@ -161,7 +162,9 @@ export const mwnfLinks = Object.freeze({
   legalNotice: 'https://www.museumwnf.org/about/legal-notice',
   credits: 'https://www.museumwnf.org/about/credits',
   cookies: 'https://www.museumwnf.org/about/cookies',
-  overallDatabase: 'https://www.museumwnf.org/database_searchform.php',
+  // The overall MWNF Database is the global search (pass 10, OD); legacy's
+  // was the portal's database_searchform.php.
+  overallDatabase: GLOBAL_SEARCH_URL,
   islamicArt: 'https://islamicart.museumwnf.org',
   baroqueArt: 'https://baroqueart.museumwnf.org',
   sharingHistory: 'https://sharinghistory.museumwnf.org',

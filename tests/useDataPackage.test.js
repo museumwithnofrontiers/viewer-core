@@ -13,11 +13,10 @@ describe('useDataPackage', () => {
     // The fixture directory contains package.json, like every installed
     // npm package — it must not surface as an entity. `dynasties`,
     // `exhibition`, `gallery`, `items` and `tags` were added for the DXA
-    // composables' own fixtures (tests/dxa/), `legacy_paths` for pass 3's
-    // legacy address lookups.
+    // composables' own fixtures (tests/dxa/).
     expect(entityNames).toEqual([
       'collections', 'countries', 'dynasties', 'exhibition', 'gallery', 'glossary',
-      'items', 'legacy_paths', 'objects', 'partners', 'places', 'tags', 'things', 'timeline_events', 'timelines',
+      'items', 'objects', 'partners', 'places', 'tags', 'things', 'timeline_events', 'timelines',
     ])
   })
 
