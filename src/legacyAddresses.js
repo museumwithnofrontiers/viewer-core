@@ -140,7 +140,7 @@ const PAGES = {
   sharinghistory: {
     '/': '/', '/index.php': '/',
     '/about.php': '/about', '/about_team.php': '/about/team', '/about_chronology_list.php': '/about/chronology',
-    '/pc_home.php': '/permanent-collection', '/database_searchform.php': '/database',
+    '/pc_home.php': '/permanent-collection', '/database_searchform.php': '/database', '/database.php': '/database',
     '/historical_background.php': '/historical-background', '/hcr_home.php': '/timeline',
     '/exhibitions/awe/index.php': '/exhibitions', '/partners.php': '/partners', '/pm_partner_list.php': '/partners/results',
     '/sponsor_detail.php': '/sponsors', '/sponsor_detail_local.php': '/sponsors/local',

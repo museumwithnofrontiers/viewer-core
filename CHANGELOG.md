@@ -1,3 +1,11 @@
+## 3.1.0 (2026-12-07)
+
+Pass 12 (item 2): Sharing History's old database page has a new address.
+
+### Added
+
+- **`legacyAddressTarget`**: `sharinghistory.museumwnf.org/database.php` → Sharing History's `/database` (the global database search), as Islamic Art's and Baroque Art's. Every package's project "related database" link names it; inventory-app's exporters write the new address.
+
 ## 3.0.0 (2026-12-07)
 
 Pass 12 (LK, V14): the last exports built for legacy keys go, in a major version. No site, viewer-layout or inventory-app tool imports them.
