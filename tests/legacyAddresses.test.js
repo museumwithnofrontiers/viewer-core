@@ -9,6 +9,8 @@ describe('legacyAddressTarget', () => {
     expect(legacyAddressTarget('https://explore.museumwnf.org/themes/t-1/c-es')).toEqual({ slug: 'explore', route: '/themes/t-1/c-es' })
     expect(legacyAddressTarget('http://www.islamicart.museumwnf.org/database.php')).toEqual({ slug: 'islamicart', route: '/database' })
     expect(legacyAddressTarget('https://books.museumwnf.org/book/7/en')?.slug).toBe('publications')
+    // The projects' "related database" link (inventory-app pass 12, item 2).
+    expect(legacyAddressTarget('https://sharinghistory.museumwnf.org/database.php')).toEqual({ slug: 'sharinghistory', route: '/database' })
   })
 
   it('is null for anything that has no new address', () => {
