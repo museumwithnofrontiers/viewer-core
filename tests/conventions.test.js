@@ -124,6 +124,8 @@ describe('mwnfLinks', () => {
     expect(Object.isFrozen(mwnfLinks)).toBe(true)
     expect(mwnfLinks.portal).toBe('https://www.museumwnf.org')
     expect(mwnfLinks.islamicArt).toBe('https://islamicart.museumwnf.org')
+    // The overall MWNF Database opens the global search (pass 10, OD).
+    expect(mwnfLinks.overallDatabase).toBe('https://museumwithnofrontiers.github.io/search/')
     expect(Object.keys(mwnfLinks)).toHaveLength(12)
   })
 })
