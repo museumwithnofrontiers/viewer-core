@@ -11,10 +11,6 @@ V5/OA3: nothing rewrites a drawn link at run time any more. The exported data al
 
 - **`mwnfLinks`**: `galleries`, `islamicArt`, `baroqueArt` and `sharingHistory` are the new sites (`https://museumwithnofrontiers.github.io/<slug>`, no trailing slash), which the page chrome links to directly; the portal's addresses stay legacy until the cutover. A route on one is `${mwnfLinks.galleries}/#/list` (viewer-layout 3.104.0).
 
-### Added
-
-- **`NEW_SITES_PARENT`**: where the new sites are served, each under its slug (`https://museumwithnofrontiers.github.io`), as the exporters' default origin; `GLOBAL_SEARCH_URL` and `mwnfLinks` build on it.
-
 ### Kept
 
 - **`toNewSite`**, `legacyAddressTarget`, `legacyAddressRoute`: the exporters write the new addresses with them; **`openLegacyAddress`** still opens an old address that reaches a site.

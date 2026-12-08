@@ -22,7 +22,7 @@ export { mediaUrl, useSiteConfig } from './siteConfig.js'
 export { bindDisplayLanguage, displayLanguage } from './displayLanguage.js'
 export { siblingSiteUrl, sourceUrl, useSiteRights } from './rights.js'
 export { LEGACY_SITES, legacyAddressRoute, legacyAddressTarget, openLegacyAddress, toNewSite, withScheme } from './legacySites.js'
-export { GLOBAL_SEARCH_URL, NEW_SITES_PARENT, globalSearchUrl, siteSlug, useGlobalSearch } from './globalSearch.js'
+export { GLOBAL_SEARCH_URL, globalSearchUrl, siteSlug, useGlobalSearch } from './globalSearch.js'
 
 // The list pages: query state, pagination, facets, dates, keyword search.
 export { useListQuery } from './catalogue/listQuery.js'
