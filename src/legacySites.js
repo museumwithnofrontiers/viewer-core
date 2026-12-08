@@ -3,41 +3,11 @@ import { siblingSiteUrl } from './rights.js'
 
 // Links to legacy MWNF sites that have a new one (inventory-app#2482): the
 // table and the routes are `legacyAddresses.js`'s (no Vue, so an exporter can
-// use them too); this module draws every link of a site through them.
+// use them too). The exported data and the sites' own texts already link to
+// the new sites (V5/OA3), so nothing rewrites a drawn link any more: this
+// module answers an old address that reaches a site, and `toNewSite` names
+// the new address of one (inventory-app's exporters write it).
 export { LEGACY_SITES, legacyAddressRoute, legacyAddressTarget }
-
-function fixAnchor(anchor) {
-  const href = anchor.getAttribute('href')
-  const next = toNewSite(href)
-  if (next !== href) anchor.setAttribute('href', next)
-}
-
-function fixWithin(node) {
-  if (node.nodeType !== 1) return
-  if (node.matches('a[href]')) fixAnchor(node)
-  for (const anchor of node.querySelectorAll('a[href]')) fixAnchor(anchor)
-}
-
-/**
- * Keeps every link under `root` on the new sites: each anchor drawn, or
- * given a new `href`, whose address is a legacy site's that has a new one
- * gets the new address. Components, Markdown and a site's own markup all
- * link through it, so no family has to repeat the rule. Its own change
- * fires once more and finds nothing to do. Returns the function that stops
- * it.
- */
-export function watchNewSiteLinks(root) {
-  if (!root || typeof MutationObserver === 'undefined') return () => {}
-  fixWithin(root)
-  const observer = new MutationObserver((records) => {
-    for (const record of records) {
-      if (record.type === 'attributes') fixAnchor(record.target)
-      else record.addedNodes.forEach(fixWithin)
-    }
-  })
-  observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['href'] })
-  return () => observer.disconnect()
-}
 
 /** An address as legacy stored a host (`ceramics.museumwnf.org`), with its scheme. */
 export function withScheme(address) {

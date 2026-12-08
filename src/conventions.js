@@ -4,7 +4,7 @@ import { useI18n } from './i18n/index.js'
 import { entityRef } from './composables/useEntities.js'
 import { useDataPackage } from './composables/useDataPackage.js'
 import { resolveRecordLanguage } from './composables/useRecordLanguage.js'
-import { GLOBAL_SEARCH_URL } from './globalSearch.js'
+import { GLOBAL_SEARCH_URL, NEW_SITES_PARENT } from './globalSearch.js'
 
 // Three small conventions each website had written for itself.
 
@@ -151,11 +151,14 @@ export function sectionMeta(chrome = []) {
  * The addresses every DXA `dataset.config.js` repeats under `links` —
  * the portal and the sibling standalone sites a gallery or an exhibition
  * links out to. Frozen: a site's own `links` may add to this object but
- * copying it is what this replaces.
+ * copying it is what this replaces. A sibling site's address has no
+ * trailing slash and no route (`${galleries}/` is its home, `${galleries}/#/list`
+ * a route), on the new sites as the exporters write them (V5/OA3); the
+ * portal's stay legacy until the cutover.
  */
 export const mwnfLinks = Object.freeze({
   portal: 'https://www.museumwnf.org',
-  galleries: 'https://galleries.museumwnf.org',
+  galleries: `${NEW_SITES_PARENT}/galleries`,
   myCollection: 'https://www.museumwnf.org/mycollection/index.php',
   about: 'https://www.museumwnf.org/about',
   contact: 'https://www.museumwnf.org/about/contact',
@@ -165,9 +168,9 @@ export const mwnfLinks = Object.freeze({
   // The overall MWNF Database is the global search (pass 10, OD); legacy's
   // was the portal's database_searchform.php.
   overallDatabase: GLOBAL_SEARCH_URL,
-  islamicArt: 'https://islamicart.museumwnf.org',
-  baroqueArt: 'https://baroqueart.museumwnf.org',
-  sharingHistory: 'https://sharinghistory.museumwnf.org',
+  islamicArt: `${NEW_SITES_PARENT}/islamicart`,
+  baroqueArt: `${NEW_SITES_PARENT}/baroqueart`,
+  sharingHistory: `${NEW_SITES_PARENT}/sharinghistory`,
 })
 
 /**

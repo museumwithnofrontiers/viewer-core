@@ -15,8 +15,11 @@ import { useSiteConfig } from './siteConfig.js'
 // search site accepts a slug only if it is in its list of sites, never an
 // address, so no parameter can send a visitor elsewhere.
 
+/** Where the new sites are served, each under its slug (as the exporters' default origin). */
+export const NEW_SITES_PARENT = 'https://museumwithnofrontiers.github.io'
+
 /** Where the search site is served, unless a site's config names another. */
-export const GLOBAL_SEARCH_URL = 'https://museumwithnofrontiers.github.io/search/'
+export const GLOBAL_SEARCH_URL = `${NEW_SITES_PARENT}/search/`
 
 /** A site's slug: lowercase words joined by single hyphens, as the exporters' instance files. */
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/

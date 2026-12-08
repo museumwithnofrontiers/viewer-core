@@ -21,7 +21,7 @@ all the packages:
 | --- | --- | --- |
 | `@museumwnf/viewer-core` | engine and data layer | the application factory, the router and the texts runtime; the **data layer** — how a site reads its data package ([records](#records-useentities-the-standard-way-a-website-reads-them), [a website's data composable](#a-websites-data-composable), [`useDataPackage`](#usedatapackage--data-access-the-only-allowed-way-to-read-the-data-package)); the engines of list pages, timelines and record pages; the view-model builders the blocks of `@museumwnf/viewer-layout` are fed with ([record pages](#record-pages), [collection trees](#collection-trees), [partners](#partners)) |
 | `@museumwnf/viewer-core/dxa` | DXA family layer | the data composables of the gallery and the exhibition families ([below](#museumwnfviewer-coredxa)) |
-| `@museumwnf/viewer-core/legacy-addresses` | legacy MWNF addresses | `LEGACY_SITES`, `legacyAddressTarget(href)` → `{ slug, route } | null` and `legacyAddressRoute(href)` → its route: where a legacy MWNF address lands on the new sites. No Vue, router or DOM, so an exporter imports it in plain Node and ships its links already on the new sites; `toNewSite` draws every link of a website through it |
+| `@museumwnf/viewer-core/legacy-addresses` | legacy MWNF addresses | `LEGACY_SITES`, `legacyAddressTarget(href)` → `{ slug, route } | null` and `legacyAddressRoute(href)` → its route: where a legacy MWNF address lands on the new sites. No Vue, router or DOM, so an exporter imports it in plain Node and ships its links already on the new sites; `toNewSite(href)` names the new address of one (nothing rewrites a drawn link at run time since 4.0.0) |
 | `@museumwnf/viewer-core/testing` | a website's tests | the shared smoke-test kit ([Testing a website](#testing-a-website)) |
 | `@museumwnf/viewer-core/vite` | a website's build | `defineViewerConfig` |
 
@@ -743,7 +743,7 @@ static host has no file for it. Once the legacy host points at the new site:
 3. before the router starts, `createViewer` calls
    `openLegacyAddress(config.site)`: the address becomes
    `<base>#<route>`, the route `legacyAddressRoute()` gives (the same
-   table `toNewSite()` rewrites links with), or the not-found page.
+   table `toNewSite()` names new addresses with), or the not-found page.
 
 `legacyAddressRoute(href)` answers the new site's route of any legacy MWNF
 address, or null. A site without `site.legacyHost` is unchanged.
