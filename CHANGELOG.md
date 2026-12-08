@@ -1,3 +1,20 @@
+## 4.0.0 (2026-12-08)
+
+V5/OA3: nothing rewrites a drawn link at run time any more. The exported data already link to the new sites (inventory-app's exporters), and the sweep of every site's own files (41 site text PRs, viewer-i18n 7.2.1) left no old MWNF address that has a new page.
+
+### Removed
+
+- **`watchNewSiteLinks`**: the observer `createViewer` started on mount, which gave every drawn anchor whose address was a legacy site's the new site's address. No site, viewer-layout or inventory-app tool imports it.
+- **The Markdown link rewrite** in `md` and its line-keeping variants: a text's link is drawn as written.
+
+### Changed
+
+- **`mwnfLinks`**: `galleries`, `islamicArt`, `baroqueArt` and `sharingHistory` are the new sites (`https://museumwithnofrontiers.github.io/<slug>`, no trailing slash), which the page chrome links to directly; the portal's addresses stay legacy until the cutover. A route on one is `${mwnfLinks.galleries}/#/list` (viewer-layout 3.104.0).
+
+### Kept
+
+- **`toNewSite`**, `legacyAddressTarget`, `legacyAddressRoute`: the exporters write the new addresses with them; **`openLegacyAddress`** still opens an old address that reaches a site.
+
 ## 3.1.0 (2026-12-07)
 
 Pass 12 (item 2): Sharing History's old database page has a new address.

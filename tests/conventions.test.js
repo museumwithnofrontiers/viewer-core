@@ -123,7 +123,11 @@ describe('mwnfLinks', () => {
   it('is frozen, and carries the twelve addresses the DXA configs repeat', () => {
     expect(Object.isFrozen(mwnfLinks)).toBe(true)
     expect(mwnfLinks.portal).toBe('https://www.museumwnf.org')
-    expect(mwnfLinks.islamicArt).toBe('https://islamicart.museumwnf.org')
+    // The sibling sites are the new ones, so no drawn link needs rewriting (V5/OA3).
+    expect(mwnfLinks.galleries).toBe('https://museumwithnofrontiers.github.io/galleries')
+    expect(mwnfLinks.islamicArt).toBe('https://museumwithnofrontiers.github.io/islamicart')
+    expect(mwnfLinks.baroqueArt).toBe('https://museumwithnofrontiers.github.io/baroqueart')
+    expect(mwnfLinks.sharingHistory).toBe('https://museumwithnofrontiers.github.io/sharinghistory')
     // The overall MWNF Database opens the global search (pass 10, OD).
     expect(mwnfLinks.overallDatabase).toBe('https://museumwithnofrontiers.github.io/search/')
     expect(Object.keys(mwnfLinks)).toHaveLength(12)

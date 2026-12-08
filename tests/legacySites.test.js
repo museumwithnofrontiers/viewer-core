@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { setSiteConfig } from '../src/siteConfig.js'
-import { LEGACY_SITES, legacyAddressRoute, openLegacyAddress, toNewSite, watchNewSiteLinks, withScheme } from '../src/legacySites.js'
+import { LEGACY_SITES, legacyAddressRoute, openLegacyAddress, toNewSite, withScheme } from '../src/legacySites.js'
 import { md } from '../src/index.js'
 
 // A link to a legacy MWNF site that has a new one goes to the new site
@@ -127,41 +127,13 @@ describe('toNewSite', () => {
   })
 })
 
-describe('watchNewSiteLinks', () => {
-  beforeEach(() => setSiteConfig({ site: { origin: `${NEW}/ceramics/` } }))
-  afterEach(() => setSiteConfig({}))
-
-  it('moves every anchor drawn or re-addressed to the new site, and stops when asked', async () => {
-    const root = document.createElement('div')
-    root.innerHTML = '<a href="https://amulets.museumwnf.org/">Amulets</a><a href="https://www.museumwnf.org/">Portal</a>'
-    const stop = watchNewSiteLinks(root)
-    expect(root.children[0].getAttribute('href')).toBe(`${NEW}/amulets/#/`)
-    expect(root.children[1].getAttribute('href')).toBe('https://www.museumwnf.org/')
-
-    const added = document.createElement('a')
-    added.setAttribute('href', 'https://islamicart.museumwnf.org/')
-    root.append(added)
-    root.children[1].setAttribute('href', 'https://galleries.museumwnf.org/list/1')
-    await new Promise((resolve) => setTimeout(resolve))
-    expect(added.getAttribute('href')).toBe(`${NEW}/islamicart/#/`)
-    expect(root.children[1].getAttribute('href')).toBe(`${NEW}/galleries/#/list/1`)
-
-    stop()
-    root.children[0].setAttribute('href', 'https://carpets.museumwnf.org/')
-    await new Promise((resolve) => setTimeout(resolve))
-    expect(root.children[0].getAttribute('href')).toBe('https://carpets.museumwnf.org/')
-  })
-})
-
 describe('Markdown links to legacy sites', () => {
   beforeEach(() => setSiteConfig({ site: { origin: `${NEW}/ceramics/` } }))
   afterEach(() => setSiteConfig({}))
 
-  it("go to the new site, the text's words unchanged", () => {
-    const html = md('Visit [Discover Islamic Art](https://islamicart.museumwnf.org/) and [My Collection](https://www.museumwnf.org/mycollection/index.php).')
-    expect(html).toContain(`href="${NEW}/islamicart/#/"`)
-    expect(html).toContain('>Discover Islamic Art<')
-    expect(html).toContain('href="https://www.museumwnf.org/mycollection/index.php"')
+  it('stay as written: the exporters and the texts already link to the new sites (V5/OA3)', () => {
+    const html = md('Visit [Discover Islamic Art](https://islamicart.museumwnf.org/).')
+    expect(html).toContain('href="https://islamicart.museumwnf.org/"')
   })
 })
 
