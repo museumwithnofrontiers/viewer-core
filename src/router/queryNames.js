@@ -23,7 +23,8 @@ export const QUERY_ALIASES = Object.freeze({
 
 /**
  * The filters that name a record, and the entities they may name, in the
- * order they are looked in.
+ * order they are looked in. A site's `queryRefs` adds one, or sets one to
+ * null to keep its full UUID.
  */
 export const QUERY_REFS = Object.freeze({
   partner: ['partners'],
@@ -66,8 +67,10 @@ export function canonicalQuery(query, { aliases = QUERY_ALIASES, refs = QUERY_RE
   for (const [key, value] of renamed) {
     if (!(key in out)) out[key] = value
   }
-  for (const key of Object.keys(refs)) {
-    if (!(key in out)) continue
+  for (const [key, entities] of Object.entries(refs)) {
+    // A site sets a filter to null to keep the full UUID (the global search,
+    // whose index filters on it).
+    if (!entities || !(key in out)) continue
     const short = shorten(out[key])
     if (JSON.stringify(short) !== JSON.stringify(out[key])) {
       out[key] = short

@@ -35,9 +35,10 @@ export function checkRoutes(config, { names = [], legacyPaths = [] } = {}) {
   const declaredNames = (config.extraViews ?? []).map((r) => r.name)
   const declaredLegacy = (config.legacyRoutes ?? []).map((r) => r.path)
 
-  // Check every route has a name.
+  // Check every route has a name; a redirect (an old address, ADR 009)
+  // renders nothing and needs none.
   for (let i = 0; i < (config.extraViews ?? []).length; i++) {
-    if (!config.extraViews[i].name) {
+    if (!config.extraViews[i].name && !config.extraViews[i].redirect) {
       problems.push(`Route ${i} has no name.`)
     }
   }

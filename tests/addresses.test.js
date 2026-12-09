@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { buildAddress, parseSiteAddress, setAddressLanguage, siteAddress, siteBase } from '../src/addresses.js'
+import { buildAddress, localAddress, parseSiteAddress, setAddressLanguage, siteAddress, siteBase } from '../src/addresses.js'
 import { findHandBuiltAddresses } from '../src/testing/index.js'
 import { legacyAddressUrl } from '../src/legacyAddresses.js'
 
@@ -35,6 +35,13 @@ describe('siteAddress', () => {
     expect(siteAddress({ site: 'travels', path: '/trail/06c4a15f?tab=its&lang=en' }, site)).toBe(
       'https://museumwithnofrontiers.github.io/travels/#/en/trail/06c4a15f?tab=its',
     )
+  })
+
+  it('builds a link inside the site, relative to the page', () => {
+    expect(localAddress({ path: '/about' })).toBe('#/about')
+    setAddressLanguage('ar')
+    expect(localAddress({ path: '/about' })).toBe('#/ar/about')
+    expect(localAddress({ path: '/', query: { q: 'x' } })).toBe('#/ar/?q=x')
   })
 
   it('refuses a slug that is not one', () => {

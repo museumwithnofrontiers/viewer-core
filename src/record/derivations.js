@@ -134,7 +134,7 @@ export function useRelatedRecords(record, options = {}) {
  * The route location of the timeline results for a record's country and
  * dates, or null when the record has neither a country nor a date. `name`
  * is the site's timeline-results route; `keys` the query keys it reads
- * (`country`, `begin`, `end` by default); `country(record)` the value the
+ * (`country`, `from`, `to` by default, ADR 009); `country(record)` the value the
  * route wants for the country (the id by default — a site whose timeline
  * reads legacy codes passes its own); `round` rounds the dates outward to
  * the century, as the DXA "Timeline for this item" does.
@@ -149,8 +149,8 @@ export function timelineLinkFor(record, { name = 'timeline-results', keys = {}, 
   if (round) [from, to] = roundOutward(start ?? undefined, end ?? undefined)
   const query = {}
   if (countryValue) query[keys.country ?? 'country'] = String(countryValue)
-  if (from != null) query[keys.begin ?? 'begin'] = String(from)
-  if (to != null) query[keys.end ?? 'end'] = String(to)
+  if (from != null) query[keys.begin ?? 'from'] = String(from)
+  if (to != null) query[keys.end ?? 'to'] = String(to)
   return { name, query }
 }
 

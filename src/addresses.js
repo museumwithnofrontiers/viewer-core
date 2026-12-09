@@ -1,3 +1,4 @@
+import { shallowRef } from 'vue'
 import { buildAddress, LANGUAGE, NEW_SITES_PARENT, SITE_SLUG, trimSlashes } from './addressCore.js'
 import { useSiteConfig } from './siteConfig.js'
 
@@ -11,17 +12,18 @@ export { NEW_SITES_PARENT, SITE_SLUG, buildAddress }
 // `findHandBuiltAddresses` (`@museumwnf/viewer-core/testing`) fails on one.
 
 // The language the visitor reads this site in: `connectLanguageToRouter`
-// sets it, so an address built outside a component carries it too.
-let currentLanguage = null
+// sets it, so an address built outside a component carries it too. A ref, so
+// a computed address follows the visitor switching language.
+const currentLanguage = shallowRef(null)
 
 /** Sets the language addresses carry when a caller names none. */
 export function setAddressLanguage(code) {
-  currentLanguage = LANGUAGE.test(String(code ?? '')) ? String(code) : null
+  currentLanguage.value = LANGUAGE.test(String(code ?? '')) ? String(code) : null
 }
 
 /** The language addresses carry when a caller names none. */
 export function addressLanguage() {
-  return currentLanguage
+  return currentLanguage.value
 }
 
 /** This site's declared origin, without trailing slashes; '' when it declares none. */
@@ -70,7 +72,18 @@ export function siteBase(slug, config = useSiteConfig()) {
 export function siteAddress({ site, path = '/', query, lang, base } = {}, config = useSiteConfig()) {
   const root = base != null ? trimSlashes(base) : siteBase(site, config)
   if (!root) return null
-  return buildAddress({ base: root, path, query, lang: lang === undefined ? undefined : lang, fallbackLang: currentLanguage })
+  return buildAddress({ base: root, path, query, lang: lang === undefined ? undefined : lang, fallbackLang: currentLanguage.value })
+}
+
+/**
+ * The address of a route on this site relative to the page, `#/<lang><route>`:
+ * for a plain `href` inside the site, whether or not it declares an origin.
+ * In a computed it follows the visitor's language. A component with a router
+ * gives a `RouterLink` its route instead.
+ */
+export function localAddress({ path = '/', query, lang } = {}) {
+  const address = buildAddress({ base: 'local', path, query, lang, fallbackLang: currentLanguage.value })
+  return address.slice(address.indexOf('#'))
 }
 
 /**

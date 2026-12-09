@@ -52,6 +52,11 @@ describe('checkRoutes', () => {
     expect(problems).toContainEqual(expect.stringMatching(/Route.*has no name/))
   })
 
+  it('needs no name for a redirect from an old address', () => {
+    const withRedirect = { ...config, extraViews: [...(config.extraViews ?? []), { path: '/old', redirect: '/' }] }
+    expect(checkRoutes(withRedirect)).toEqual([])
+  })
+
   it('detects catch-all routes', () => {
     const badConfig = {
       ...config,

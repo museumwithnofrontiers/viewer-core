@@ -19,7 +19,7 @@ export { md, mdInline, mdStrip, renderBlock, renderInline, renderPlain } from '.
 export { languageLabels, offeredLanguages } from './languages.js'
 export { defaultScrollBehavior, resolveViews, routeRecordId } from './router/index.js'
 // ADR 009: the address grammar of every site.
-export { NEW_SITES_PARENT, addressLanguage, buildAddress, parseSiteAddress, siteAddress, siteBase } from './addresses.js'
+export { NEW_SITES_PARENT, addressLanguage, buildAddress, localAddress, parseSiteAddress, siteAddress, siteBase } from './addresses.js'
 export { createLanguageHistory, splitLanguage, withLanguage } from './router/languageHistory.js'
 export { findByRef, isUuid, parseRef, recordRef, sharedShortIds, shortId, slugify } from './router/refs.js'
 export { canonicalRef, findRecord, recordName, resolveRef } from './router/recordRefs.js'
