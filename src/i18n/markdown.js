@@ -1,5 +1,4 @@
 import { Marked } from 'marked'
-import { localAddress, parseSiteAddress } from '../addresses.js'
 
 // One Markdown pipeline for every text on every website, configured here and
 // nowhere else. Its own instance rather than the shared `marked` singleton, so
@@ -54,15 +53,21 @@ const noCode = {
 
 // A link inside this site, written in a text as its route (`[here](#/themes)`,
 // viewer-i18n's texts and the mini-sites' own), becomes the route's address in
-// the language the visitor reads (ADR 009): `#/en/themes`. A link that names
-// its language keeps it, and one to another site is not touched. Without a
-// router (`setAddressLanguage` never called) the link is left as written. The
-// language is a ref, so a text re-renders when the visitor switches.
+// the language the visitor reads (ADR 009): `#/en/themes`. addresses.js sets
+// the rewrite when it loads, so this module stays free of Vue: the exporters
+// load it through `legacy-addresses`, without Vue installed.
+let siteLinkAddress = null
+
+/** The rewrite of a `#/` link written in a text: the new address, or null to leave it. */
+export function setSiteLinkAddress(rewrite) {
+  siteLinkAddress = typeof rewrite === 'function' ? rewrite : null
+}
+
 const siteLinks = {
   walkTokens(token) {
-    if (token.type !== 'link' || typeof token.href !== 'string' || !token.href.startsWith('#/')) return
-    const address = parseSiteAddress(token.href)
-    if (address && !address.lang) token.href = localAddress({ path: address.path })
+    if (!siteLinkAddress || token.type !== 'link' || typeof token.href !== 'string' || !token.href.startsWith('#/')) return
+    const next = siteLinkAddress(token.href)
+    if (next) token.href = next
   },
 }
 

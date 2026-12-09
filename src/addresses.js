@@ -1,5 +1,6 @@
 import { shallowRef } from 'vue'
 import { buildAddress, LANGUAGE, NEW_SITES_PARENT, SITE_SLUG, trimSlashes } from './addressCore.js'
+import { setSiteLinkAddress } from './i18n/markdown.js'
 import { useSiteConfig } from './siteConfig.js'
 
 export { NEW_SITES_PARENT, SITE_SLUG, buildAddress }
@@ -100,3 +101,13 @@ export function parseSiteAddress(address) {
   const rest = match ? route.slice(3) || '/' : route
   return { base, lang: match ? match[1] : null, path: rest.startsWith('/') ? rest : `/${rest}` }
 }
+
+// A text's link to a page of this site (`[here](#/themes)`) is written in
+// the language the visitor reads; one that names its language keeps it, one
+// to another site is not touched. Without a router (`setAddressLanguage`
+// never called) it is left as written. The language is a ref, so a text
+// re-renders when the visitor switches.
+setSiteLinkAddress((href) => {
+  const address = parseSiteAddress(href)
+  return address && !address.base && !address.lang ? localAddress({ path: address.path }) : null
+})
