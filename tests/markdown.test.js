@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { setAddressLanguage } from '../src/addresses.js'
 import { glossaryIdsIn } from '../src/i18n/markdown.js'
 import { md, mdInline, mdStrip, renderBlock, renderInline, renderPlain } from '../src/index.js'
 
@@ -156,5 +157,29 @@ describe('glossaryIdsIn', () => {
     expect(glossaryIdsIn('', glossary)).toEqual([])
     expect(glossaryIdsIn('kufic', [])).toEqual([])
     expect(glossaryIdsIn('kufic', null)).toEqual([])
+  })
+})
+
+// ADR 009: a link inside the site, written in a text as its route, is the
+// route's address in the visitor's language.
+describe('a link to a page of this site', () => {
+  it('carries the language the visitor reads', () => {
+    setAddressLanguage('fr')
+    try {
+      expect(renderBlock('Click [here](#/search?q=all-items).')).toContain('href="#/fr/search?q=all-items"')
+      expect(renderInline('[Themes](#/themes)')).toContain('href="#/fr/themes"')
+      expect(renderBlock('[Themes](#/themes)', { glossary: [{ id: 'g', spelling: 'kufic' }] })).toContain('href="#/fr/themes"')
+      // One that names its language keeps it; an old ?lang= becomes the prefix.
+      expect(renderInline('[Themes](#/de/themes)')).toContain('href="#/de/themes"')
+      expect(renderInline('[Themes](#/themes?lang=it)')).toContain('href="#/it/themes"')
+      // Another site's address is left alone.
+      expect(renderInline('[Islamic Art](https://example.org/islamicart/#/item/x)')).toContain('href="https://example.org/islamicart/#/item/x"')
+    } finally {
+      setAddressLanguage(null)
+    }
+  })
+
+  it('is left as written without a router', () => {
+    expect(renderInline('[Themes](#/themes)')).toContain('href="#/themes"')
   })
 })

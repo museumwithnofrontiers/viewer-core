@@ -16,6 +16,7 @@ M19, readable addresses on every site (inventory-app ADR 009, milestone #27): on
 ### Added
 
 - **`siteAddress({ site, path, query, lang, base })`**: the one builder of every address of every site (A2), with `siteBase`, `buildAddress` (no Vue, for an exporter) and `parseSiteAddress`. `siblingSiteUrl`, `sourceUrl`, `globalSearchUrl`, `myCollectionAddUrl` and `openLegacyAddress` go through it. The hosting move (#3065) changes it, not the sites.
+- **A text's link to a page of the site** (`[here](#/themes)`, in viewer-i18n's texts or a record) is written in the language the visitor reads, `#/fr/themes`, by the one Markdown pipeline; it follows a switch of language. A link that names its language, or leads to another site, is left alone.
 - **`requestedLanguage(router)`**: the code the address asked for before the website negotiated it, for a page whose content has a language of its own (My Collection's add link).
 - **`localAddress({ path, query })`**: a same-site `#/<lang>/…` link for a plain `href`; the address language is reactive, so a computed address follows the visitor switching language.
 - **`checkRoutes`** and **`checkSectionMeta`** (`/testing`) accept a redirect record (an old address) without a name or a section.
