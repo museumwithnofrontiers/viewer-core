@@ -17,7 +17,7 @@ M19, readable addresses on every site (inventory-app ADR 009, milestone #27): on
 
 - **`siteAddress({ site, path, query, lang, base })`**: the one builder of every address of every site (A2), with `siteBase`, `buildAddress` (no Vue, for an exporter) and `parseSiteAddress`. `siblingSiteUrl`, `sourceUrl`, `globalSearchUrl`, `myCollectionAddUrl` and `openLegacyAddress` go through it. The hosting move (#3065) changes it, not the sites.
 - **`localAddress({ path, query })`**: a same-site `#/<lang>/…` link for a plain `href`; the address language is reactive, so a computed address follows the visitor switching language.
-- **`checkRoutes`** (`/testing`) accepts a redirect record without a name (an old address).
+- **`checkRoutes`** and **`checkSectionMeta`** (`/testing`) accept a redirect record (an old address) without a name or a section.
 - **`findHandBuiltAddresses(sources)`** (`/testing`): fails on a `${base}/#/…` or `'#/…'` address written by hand; viewer-core runs it on itself.
 - **`recordRef`, `slugify`, `shortId`, `parseRef`, `findByRef`, `sharedShortIds`**, and `findRecord`, `resolveRef`, `canonicalRef`, `recordName` against the installed package.
 - **`legacyAddressUrl(href, { parent, lang })`** (`/legacy-addresses`): the new address of a legacy one, as the exporters write it.

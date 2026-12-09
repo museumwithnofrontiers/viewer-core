@@ -74,7 +74,8 @@ export function checkRoutes(config, { names = [], legacyPaths = [] } = {}) {
 export function checkSectionMeta(config) {
   const problems = []
 
-  for (const route of config.extraViews ?? []) {
+  // A redirect from an old address (ADR 009) renders nothing: no section.
+  for (const route of (config.extraViews ?? []).filter((r) => !r.redirect)) {
     if (typeof route.meta?.section !== 'string' || !route.meta.section.trim()) {
       problems.push(`Route "${route.name}" has no section metadata.`)
     }
