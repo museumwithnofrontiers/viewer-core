@@ -101,6 +101,16 @@ export function resolveInitialLanguage(offered) {
  * prefix. The switcher changes only the prefix, and a record's reference
  * follows the language.
  */
+/**
+ * The language code the current address asked for, before the website
+ * negotiated it against the languages it offers: My Collection's add link
+ * names the item's language this way, which its interface may not offer.
+ * Null before the first navigation or without the language history.
+ */
+export function requestedLanguage(router) {
+  return router?.options?.history?.asked ?? null
+}
+
 export function connectLanguageToRouter({ locale, offered, router }) {
   const history = router.options.history
   if (typeof history?.rewrite !== 'function') {
@@ -118,6 +128,10 @@ export function connectLanguageToRouter({ locale, offered, router }) {
   router.beforeEach((to) => {
     pending = to
     const asked = Array.isArray(to.query.lang) ? to.query.lang[0] : to.query.lang
+    // What the address asked for, before it is negotiated: a page whose
+    // content has a language of its own reads it (`requestedLanguage`).
+    const fromAddress = asked || history.requested
+    history.asked = fromAddress ? String(fromAddress).toLowerCase() : null
     const next = negotiateLanguage(offered, {
       // The address's own language before the first navigation and after
       // back or forward; the current one for a link inside the site.

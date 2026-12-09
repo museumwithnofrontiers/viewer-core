@@ -236,6 +236,7 @@ normally reaches for that instead of calling `mergeMessages` itself.
 | `<I18nTextInline keypath tag="span">` | the same, without the surrounding paragraph |
 | `mergeMessages(...catalogues)` | the merge rule above |
 | `negotiateLanguage`, `isRtl`, `LEGACY_LANGUAGE_CODES` | the language rules, for a website that needs them directly |
+| `requestedLanguage(router)` | the code the address asked for before the website negotiated it: a page whose content has a language of its own (My Collection's add link) |
 | `renderBlock(text, { breaks, glossary })`, `renderInline(text, { breaks, glossary })`, `renderPlain(text)` | the Markdown pipeline `I18nText`/`I18nTextInline` render through, for a website that needs it directly (a data-package field, not a text) |
 | `md(text, { glossary, breaks = true })`, `mdInline(text, { glossary })`, `mdStrip(text)` | the same three, under the record-field convention: `''` for a missing text, line breaks kept by default (a text in the dictionary is prose; a record's field is typed with breaks on purpose) |
 

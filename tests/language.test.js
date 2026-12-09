@@ -9,8 +9,7 @@ import {
   negotiateLanguage,
   readStoredLanguage,
   resolveInitialLanguage,
-  storeLanguage,
-} from '../src/i18n/language.js'
+  storeLanguage, requestedLanguage } from '../src/i18n/language.js'
 
 describe('negotiateLanguage', () => {
   const offered = ['en', 'fr', 'ar']
@@ -159,6 +158,8 @@ describe('the language in the URL (ADR 009, D)', () => {
     const { router, address } = await connect({ start: '/it/b' })
     expect(router.currentRoute.value.path).toBe('/b')
     expect(address()).toBe('/en/b')
+    // What the address asked for stays readable.
+    expect(requestedLanguage(router)).toBe('it')
   })
 
   it('follows the visitor switching language, keeping the rest of the address', async () => {
