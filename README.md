@@ -160,6 +160,7 @@ What a website's `main.js` still writes, and why it cannot move here:
 | `site.legacyHost` | string | no | the legacy host this site replaces (`books.museumwnf.org`): once that host points at the site, an old address on it (`/book/5/en`) opens the page it names (see [Old addresses](#old-addresses-at-the-domain-switch)); nothing without it |
 | `site.slug` | string | no | the site's slug, as in the exporters' instance files; defaults to the last segment of `site.origin`. The global search's link sends it as `from` |
 | `globalSearch` | `true` or `{ url?, site? }` | no | **off by default.** Turns on the link to the global search (inventory-app M15, ADR 005): `true` for its default address (`GLOBAL_SEARCH_URL`), `{ url }` for another https address; `site: true` (with or without `url`) also sends this site's slug as `site`, so the search starts narrowed to this site's items, legacy's Database default. viewer-layout's header then shows its search box. The parity check turns it on for the sites whose legacy had a similar feature |
+| `features.myCollection` | boolean | no | **off by default.** `true` turns on My Collection (inventory-app #2427): viewer-layout's item sheets then link to `myCollectionAddUrl(record, siteSlug(), lang)` in a new tab, and its menus to `mwnfLinks.myCollection` |
 
 `dataset.config.js` is the whole declaration of a website. Before it mounts,
 a website reads nothing from its data package but `manifest.json`; it reads
@@ -575,6 +576,8 @@ below for whichever future site needs its own).
 | `globalSearchUrl({ q, lang })` | the global search's address for `q` in `lang`, with this site's slug as `from` (and as `site` with `globalSearch.site: true`); null unless the site sets `globalSearch`. It never takes an address from content: the search site accepts only slugs from its own list of sites |
 | `useGlobalSearch()` | `{ enabled, url(q, lang) }` for a component, such as viewer-layout's search box |
 | `siteSlug()` | this site's slug: `site.slug`, else the last segment of `site.origin`; null when neither is a valid slug |
+| `myCollectionAddUrl(record, site, lang)` | `<mwnfLinks.myCollection>#/add?site=&id=&lang=`: the reference only, never a title, text or picture; null when the id is not an inventory UUID, the site not a slug or the language not a two-letter code |
+| `useMyCollection()` | `{ enabled, url, addUrl(record, lang) }` for a component: `enabled` is `features.myCollection === true`, `addUrl` is null when it is off |
 
 ### `useDataPackage()` → data access (the only allowed way to read the data package)
 

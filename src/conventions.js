@@ -159,7 +159,9 @@ export function sectionMeta(chrome = []) {
 export const mwnfLinks = Object.freeze({
   portal: 'https://www.museumwnf.org',
   galleries: `${NEW_SITES_PARENT}/galleries`,
-  myCollection: 'https://www.museumwnf.org/mycollection/index.php',
+  // My Collection (inventory-app #2427), the visitor's own collections: its
+  // one address, which moves to its final domain at the cutover.
+  myCollection: `${NEW_SITES_PARENT}/my-collection/`,
   about: 'https://www.museumwnf.org/about',
   contact: 'https://www.museumwnf.org/about/contact',
   legalNotice: 'https://www.museumwnf.org/about/legal-notice',

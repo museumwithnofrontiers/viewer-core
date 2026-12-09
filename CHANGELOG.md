@@ -1,3 +1,16 @@
+## 4.1.0 (2026-12-09)
+
+My Collection (inventory-app #2427): the replacement for legacy's "Add to My Collection", a site of its own that keeps a visitor's collections in their browser.
+
+### Added
+
+- **`myCollectionAddUrl(record, site, lang)`**: `<mwnfLinks.myCollection>#/add?site=<slug>&id=<uuid>&lang=<code>`, the reference only; null for anything that is not a UUID, a slug and a two-letter code.
+- **`myCollectionEnabled(config)`** and **`useMyCollection()`**: a site opts in with `features: { myCollection: true }`, off by default.
+
+### Changed
+
+- **`mwnfLinks.myCollection`** is `https://museumwithnofrontiers.github.io/my-collection/`, no longer legacy's `mycollection/index.php`. It is the only place the address is written; it moves to the final domain at the cutover.
+
 ## 4.0.0 (2026-12-08)
 
 V5/OA3: nothing rewrites a drawn link at run time any more. The exported data already link to the new sites (inventory-app's exporters), and the sweep of every site's own files (41 site text PRs, viewer-i18n 7.2.1) left no old MWNF address that has a new page.
