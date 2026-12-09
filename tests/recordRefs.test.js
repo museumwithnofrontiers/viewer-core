@@ -108,6 +108,13 @@ describe('the filters', () => {
     expect(router.currentRoute.value.query.partner).toBe('7712e497-33e4-5529-91c3-47abff00f87c')
   })
 
+  it('keep the full UUID on a route that says so', async () => {
+    const router = createViewerRouter({ extraViews: [{ path: '/database', name: 'database', component: List, meta: { queryRefs: { partner: null } } }] }, { history: createMemoryHistory() })
+    connectLanguageToRouter({ locale: ref('en'), offered: ['en'], router })
+    await router.push('/database?partner=7712e497-33e4-5529-91c3-47abff00f87c')
+    expect(router.currentRoute.value.query.partner).toBe('7712e497-33e4-5529-91c3-47abff00f87c')
+  })
+
   it('keep the language of an old address as the prefix', async () => {
     expect((await list('/works?lang=en&since=1200'))()).toBe('/en/works?from=1200')
   })

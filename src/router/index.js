@@ -196,7 +196,12 @@ export function createViewerRouter(config = {}, { history: innerHistory } = {}) 
   }
   router.beforeEach((to) => {
     if (to.meta?.legacy) return true
-    const query = canonicalQuery(to.query, { ...queryOptions, aliases: { ...queryOptions.aliases, ...(to.meta?.queryAliases ?? {}) } })
+    const query = canonicalQuery(to.query, {
+      aliases: { ...queryOptions.aliases, ...(to.meta?.queryAliases ?? {}) },
+      // A route may keep a filter's full UUID (`meta.queryRefs: { partner: null }`):
+      // the global database search, whose index filters on it.
+      refs: { ...queryOptions.refs, ...(to.meta?.queryRefs ?? {}) },
+    })
     return query ? { path: to.path, query, hash: to.hash } : true
   })
 

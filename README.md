@@ -724,7 +724,8 @@ applied by the router every website shares:
   `searchlanguage` → `searchlang`); a site adds its own with
   `queryAliases` in its config, a route with `meta.queryAliases`. A filter
   that names a record (`QUERY_REFS`) carries its short id, which
-  `useListQuery` reads back as the full UUID;
+  `useListQuery` reads back as the full UUID; a site (`queryRefs`) or a route
+  (`meta.queryRefs`) sets a filter to null to keep its full UUID;
 - an address of any site is built by `siteAddress({ site, path, query, lang })`
   and nowhere else; `findHandBuiltAddresses` (`/testing`) fails on a
   `${base}/#/…` or `'#/…'` written by hand;
