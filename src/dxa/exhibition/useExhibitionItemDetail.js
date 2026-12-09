@@ -67,7 +67,7 @@ export function useExhibitionItemDetail(data, timeline) {
   // country), which it would ignore (inventory-app#2022).
   function periodSearch(country, range) {
     const keys = new Set((timelineSpec.value?.controls ?? []).map((control) => control.key))
-    const query = { country, begin: range[0], end: range[1] }
+    const query = { country, from: range[0], to: range[1] }
     return { name: 'timeline-results', query: Object.fromEntries(Object.entries(query).filter(([key]) => keys.has(key))) }
   }
 

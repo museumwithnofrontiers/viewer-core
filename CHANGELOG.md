@@ -1,3 +1,33 @@
+## 5.0.0 (2026-12-10)
+
+M19, readable addresses on every site (inventory-app ADR 009, milestone #27): one address grammar, readable record references and the language in the path. A major version: every address a site writes changes, and the old ones redirect.
+
+### Changed (breaking)
+
+- **The language is the first segment of every address** (D1, D2): `#/fr/item/…`, single-language sites included (`#/en/`). The router's history (`createLanguageHistory`) adds and removes it, so routes, links and `legacyRoutes` stay declared without it, and `router.currentRoute.value.path` has no prefix. `/` and an address with no code, or one the site doesn't offer, are negotiated and replaced; `?lang=xx` becomes `/xx/`; the switcher changes only the prefix. `connectLanguageToRouter` needs the router of `createViewerRouter`. A route whose first segment is two letters or a parameter is refused.
+- **Record references** (B1): a route declares `meta: { refs: { id: '<entity>' } }`; the router finds the record by `<slug>-<short id>`, the short id or the full UUID, replaces the address with the canonical reference (the slug in the address's language), writes it into every link to the route, and hands `props` functions the full UUID. The generic `<entity>-detail` routes declare it. A view that reads `route.params` itself calls `routeRecordId(route)`.
+- **One name per filter** (A5): the router reads `begin`, `start`, `since` as `from`, `end`, `until` as `to`, `searchlanguage` as `searchlang`, and replaces the address. The DXA timeline specs and `useCatalogueResults`' default date keys are `from`/`to`.
+- **A filter that names a record carries its short id** (B3): `partner`, `dynasty`, `exhibition`, `theme`, `chapter`, `tags` (`QUERY_REFS`). The router shortens a full UUID; `useListQuery` reads the short id back as the full UUID, so a control's options keep their UUIDs.
+- **`globalSearchUrl`**: the language is the prefix, and this site's slug is `source` (it was `from`, now the date bound).
+- **`myCollectionAddUrl`**: `#/<lang>/add?site=&id=` (the language is the prefix).
+- **`legacyAddressTarget` / `toNewSite`**: a partner, a trail and an itinerary are named by their short id; an exhibition's language becomes the prefix.
+- **`mountSite`** (`/testing`) waits for the browser's report of the address it sets before the router starts.
+
+### Added
+
+- **`siteAddress({ site, path, query, lang, base })`**: the one builder of every address of every site (A2), with `siteBase`, `buildAddress` (no Vue, for an exporter) and `parseSiteAddress`. `siblingSiteUrl`, `sourceUrl`, `globalSearchUrl`, `myCollectionAddUrl` and `openLegacyAddress` go through it. The hosting move (#3065) changes it, not the sites.
+- **`findHandBuiltAddresses(sources)`** (`/testing`): fails on a `${base}/#/…` or `'#/…'` address written by hand; viewer-core runs it on itself.
+- **`recordRef`, `slugify`, `shortId`, `parseRef`, `findByRef`, `sharedShortIds`**, and `findRecord`, `resolveRef`, `canonicalRef`, `recordName` against the installed package.
+- **`legacyAddressUrl(href, { parent, lang })`** (`/legacy-addresses`): the new address of a legacy one, as the exporters write it.
+- **`QUERY_ALIASES`, `QUERY_REFS`, `canonicalQuery`, `resolveQueryRef`, `queryValue`**; a site's `queryAliases` and `queryRefs`, a route's `meta.queryAliases`.
+
+### Migrating a site
+
+1. Declare `meta.refs` on every record route (`/item/:id` → `refs: { id: 'items' }`).
+2. Read a record id from the route through the route's `props` or `routeRecordId`, never `route.params.id` compared with a UUID.
+3. Write filters under the ADR's names (`from`/`to`), and every cross-site address with `siteAddress`; run `findHandBuiltAddresses` over the site's source in its tests.
+4. Tests: `router.currentRoute.value.path` is unchanged; `location.hash` and `href`s carry `/<lang>`.
+
 ## 4.1.0 (2026-12-09)
 
 My Collection (inventory-app #2427): the replacement for legacy's "Add to My Collection", a site of its own that keeps a visitor's collections in their browser.

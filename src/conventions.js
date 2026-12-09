@@ -4,7 +4,8 @@ import { useI18n } from './i18n/index.js'
 import { entityRef } from './composables/useEntities.js'
 import { useDataPackage } from './composables/useDataPackage.js'
 import { resolveRecordLanguage } from './composables/useRecordLanguage.js'
-import { GLOBAL_SEARCH_URL, NEW_SITES_PARENT } from './globalSearch.js'
+import { NEW_SITES_PARENT } from './addresses.js'
+import { GLOBAL_SEARCH_URL } from './globalSearch.js'
 
 // Three small conventions each website had written for itself.
 
@@ -152,9 +153,9 @@ export function sectionMeta(chrome = []) {
  * the portal and the sibling standalone sites a gallery or an exhibition
  * links out to. Frozen: a site's own `links` may add to this object but
  * copying it is what this replaces. A sibling site's address has no
- * trailing slash and no route (`${galleries}/` is its home, `${galleries}/#/list`
- * a route), on the new sites as the exporters write them (V5/OA3); the
- * portal's stay legacy until the cutover.
+ * trailing slash and no route: a route on one is `siteAddress({ site, path })`
+ * (ADR 009), never written by hand. The portal's stay legacy until the
+ * cutover.
  */
 export const mwnfLinks = Object.freeze({
   portal: 'https://www.museumwnf.org',

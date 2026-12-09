@@ -1,0 +1,89 @@
+import { buildAddress, LANGUAGE, NEW_SITES_PARENT, SITE_SLUG, trimSlashes } from './addressCore.js'
+import { useSiteConfig } from './siteConfig.js'
+
+export { NEW_SITES_PARENT, SITE_SLUG, buildAddress }
+
+// One builder for every address of every site (ADR 009). A site's address is
+// `<site base>/#/<lang><route>`: the base comes from the site's declared
+// origin and NEW_SITES_PARENT, the language from the visitor. The hosting move
+// (real paths, one host scheme: options C and E, #3065) changes this module,
+// not the sites. No site, viewer-layout or tool writes a `#/` address by hand:
+// `findHandBuiltAddresses` (`@museumwnf/viewer-core/testing`) fails on one.
+
+// The language the visitor reads this site in: `connectLanguageToRouter`
+// sets it, so an address built outside a component carries it too.
+let currentLanguage = null
+
+/** Sets the language addresses carry when a caller names none. */
+export function setAddressLanguage(code) {
+  currentLanguage = LANGUAGE.test(String(code ?? '')) ? String(code) : null
+}
+
+/** The language addresses carry when a caller names none. */
+export function addressLanguage() {
+  return currentLanguage
+}
+
+/** This site's declared origin, without trailing slashes; '' when it declares none. */
+export function siteOrigin(config = useSiteConfig()) {
+  return trimSlashes(config?.site?.origin ?? '')
+}
+
+/** This site's slug: `site.slug` when declared, else the last segment of `site.origin`. Null without one. */
+export function siteSlug(config = useSiteConfig()) {
+  const declared = config?.site?.slug
+  if (typeof declared === 'string') return SITE_SLUG.test(declared) ? declared : null
+  const origin = siteOrigin(config)
+  const last = origin.slice(origin.lastIndexOf('/') + 1)
+  return SITE_SLUG.test(last) ? last : null
+}
+
+/**
+ * The base address of a site: this one's origin when `slug` is omitted or is
+ * its own; else the sibling `slug` beside it (every site is served one path
+ * segment under a common parent: this site's, or NEW_SITES_PARENT when it
+ * declares no origin). Null for a slug that is not one, or for this site
+ * when it declares no origin. No trailing slash.
+ */
+export function siteBase(slug, config = useSiteConfig()) {
+  const origin = siteOrigin(config)
+  if (slug == null || slug === siteSlug(config)) return origin || null
+  if (!SITE_SLUG.test(String(slug))) return null
+  const parent = origin && origin.includes('/', origin.indexOf('//') + 2) ? origin.slice(0, origin.lastIndexOf('/')) : NEW_SITES_PARENT
+  return `${parent}/${slug}`
+}
+
+/**
+ * The address of a route on a site:
+ *
+ *   siteAddress({ path: '/item/ataifor-bowl-9fd48483' })               // this site
+ *   siteAddress({ site: 'galleries', path: '/galleries' })             // another, by slug
+ *   siteAddress({ site: 'search', path: '/', query: { q: 'bowl' } })
+ *
+ * `path` is the route (a query in it is kept); `query` adds parameters;
+ * `lang` is the language prefix, the visitor's language by default
+ * (`setAddressLanguage`), none with `lang: null`: the target site then
+ * negotiates. A `lang` in the path's or the given query becomes the prefix
+ * when no `lang` is given. `base` replaces the site's base (a configured
+ * address of the global search). Null when the site has no base.
+ */
+export function siteAddress({ site, path = '/', query, lang, base } = {}, config = useSiteConfig()) {
+  const root = base != null ? trimSlashes(base) : siteBase(site, config)
+  if (!root) return null
+  return buildAddress({ base: root, path, query, lang: lang === undefined ? undefined : lang, fallbackLang: currentLanguage })
+}
+
+/**
+ * Splits an address of one of the sites into its base, language and route:
+ * `{ base, lang, path }`, or null when it is not a `#/` address.
+ */
+export function parseSiteAddress(address) {
+  const text = String(address ?? '')
+  const at = text.indexOf('#/')
+  if (at < 0) return null
+  const base = trimSlashes(text.slice(0, at))
+  const route = text.slice(at + 1)
+  const match = /^\/([a-z]{2})(?=[/?#]|$)/.exec(route)
+  const rest = match ? route.slice(3) || '/' : route
+  return { base, lang: match ? match[1] : null, path: rest.startsWith('/') ? rest : `/${rest}` }
+}

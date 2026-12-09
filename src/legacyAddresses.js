@@ -1,5 +1,7 @@
 import { LEGACY_LANGUAGE_CODES } from './i18n/legacyLanguageCodes.js'
+import { NEW_SITES_PARENT, buildAddress, trimSlashes } from './addressCore.js'
 import { legacyRecordId } from './legacyIds.js'
+import { shortId } from './router/refs.js'
 
 // The legacy MWNF addresses and the new route each one lands on, with no
 // Vue, router or DOM behind them: `legacySites.js` draws links through
@@ -215,11 +217,11 @@ function travelsRoute(path, url) {
   const id = (url.searchParams.get('id') ?? '').split(';').map((part) => part.trim())
   if (script === '/travel_et_traildetail.php' && id.length >= 3 && id.slice(0, 3).every(Boolean)) {
     const [project, country, number, language] = id
-    return `/trail/${legacyRecordId('collection', `mwnf3_travels:trail:${project}:${country}:${number}`)}${travelsQuery(url, TRAIL_TABS, language)}`
+    return `/trail/${shortId(legacyRecordId('collection', `mwnf3_travels:trail:${project}:${country}:${number}`))}${travelsQuery(url, TRAIL_TABS, language)}`
   }
   if (script === '/travel_et_itenary.php' && id.length >= 5 && [0, 1, 2, 4].every((i) => id[i])) {
     const [project, country, number, language, trail] = id
-    return `/itinerary/${legacyRecordId('collection', `mwnf3_travels:itinerary:${project}:${country}:${trail}:${number}`)}${travelsQuery(url, ITINERARY_TABS, language)}`
+    return `/itinerary/${shortId(legacyRecordId('collection', `mwnf3_travels:itinerary:${project}:${country}:${trail}:${number}`))}${travelsQuery(url, ITINERARY_TABS, language)}`
   }
   return null
 }
@@ -233,7 +235,7 @@ function islamicartRecordRoute(path, url) {
   const [partner, country] = (url.searchParams.get('id') ?? '').split(';').map((part) => part.trim())
   const kind = PARTNER_KINDS[(url.searchParams.get('type') ?? 'museum').toLowerCase()]
   if (!partner || !country || !kind) return null
-  return `/partner/${legacyRecordId('partner', `mwnf3:${kind}:${partner}:${country}`)}`
+  return `/partner/${shortId(legacyRecordId('partner', `mwnf3:${kind}:${partner}:${country}`))}`
 }
 
 // The families whose pages name a record or a page in their address.
@@ -312,3 +314,19 @@ export function legacyAddressTarget(href) {
 export function legacyAddressRoute(href) {
   return legacyAddressTarget(href)?.route ?? null
 }
+
+/**
+ * The address on the new site that a legacy MWNF address lands on, built as
+ * every address is (ADR 009): `<parent>/<slug>/#/<lang><route>`. A language
+ * the old address carried becomes the prefix; `lang` gives one when it
+ * carried none (none by default: the site then negotiates). Null when the
+ * address has no new page. `parent` is where the new sites are served
+ * (NEW_SITES_PARENT by default).
+ */
+export function legacyAddressUrl(href, { parent = NEW_SITES_PARENT, lang = null } = {}) {
+  const target = legacyAddressTarget(href)
+  if (!target) return null
+  return buildAddress({ base: `${trimSlashes(parent)}/${target.slug}`, path: target.route, fallbackLang: lang })
+}
+
+export { NEW_SITES_PARENT }

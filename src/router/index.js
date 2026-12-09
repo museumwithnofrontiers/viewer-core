@@ -4,12 +4,19 @@ import DetailView from '../views/DetailView.vue'
 import HomeView from '../views/HomeView.vue'
 import ListView from '../views/ListView.vue'
 import NotFoundView from '../views/NotFoundView.vue'
+import { createLanguageHistory, languageClash } from './languageHistory.js'
+import { QUERY_ALIASES, QUERY_REFS, canonicalQuery } from './queryNames.js'
+import { isUuid } from './refs.js'
+import { canonicalParam, canonicalRef, findRecord, loadRecordName, loadRefEntities, refSpecs, resolveRef } from './recordRefs.js'
 
 // The routing convention, applied to every website by the one router they
-// share: hash history; every route named; `/<section>` and `/<section>/:id`
-// with the package id; language, page and filters in the query; the shapes
-// of legacy URLs kept as redirect-only entries; a catch-all to one not-found
-// view; scroll restoration owned here, not by a shell or a view.
+// share (ADR 009): hash history, with the language as the first segment of
+// every address (`#/fr/item/…`), which the route table never sees; every
+// route named; `/<section>` and `/<section>/<ref>`, a record named by its
+// readable reference (`<slug>-<short id>`, `meta.refs`); filters and the page
+// in the query, under one name each; the shapes of older addresses kept as
+// redirect-only entries; a catch-all to one not-found view; scroll
+// restoration owned here, not by a shell or a view.
 
 /**
  * Where the page is after a navigation: where it was when the visitor comes
@@ -46,7 +53,8 @@ function sameParams(a, b) {
  * receives the matched params (and the route) and answers the canonical
  * location — a name with params, or a path — or nothing, which is the
  * not-found page. It may be async, so a website can load the entity it maps
- * a legacy key through.
+ * a legacy key through. A language the old address carries goes in the
+ * location's query as `lang`; the router moves it into the address's prefix.
  */
 function legacyRoute({ path, resolve, name }, index) {
   return {
@@ -85,7 +93,57 @@ export function resolveViews(config = {}) {
   }
 }
 
-export function createViewerRouter(config = {}) {
+/**
+ * A route whose params are references (`meta.refs`) hands its view the full
+ * UUID: a `props` function receives the route with those params resolved,
+ * and `props: true` passes them resolved. A view that reads the route itself
+ * calls `routeRecordId`.
+ */
+function withResolvedProps(record) {
+  const specs = refSpecs(record.meta)
+  const children = record.children?.map(withResolvedProps)
+  if (specs.length === 0) return children ? { ...record, children } : record
+  const resolved = (route) => {
+    const params = { ...route.params }
+    for (const [param, spec] of specs) {
+      if (params[param] != null && params[param] !== '') params[param] = resolveRef(spec.entity, params[param])
+    }
+    return { ...route, params }
+  }
+  let props = record.props
+  if (typeof props === 'function') {
+    const original = props
+    props = (route) => original(resolved(route))
+  } else if (props === true) {
+    props = (route) => ({ ...resolved(route).params })
+  }
+  return { ...record, ...(props !== record.props ? { props } : {}), ...(children ? { children } : {}) }
+}
+
+/** The routes a site declares that would take a language code for a route segment. */
+function assertNoLanguageClash(records) {
+  for (const record of records) {
+    const clash = languageClash(record.path)
+    if (clash) {
+      throw new Error(
+        `Route "${record.path}" starts with "${clash}", which the language prefix would take (ADR 009). Give it another first segment.`,
+      )
+    }
+  }
+}
+
+/**
+ * The full UUID a route's reference param names (`param`, `id` by default),
+ * through the entity its `meta.refs` gives; the param as it is when the route
+ * declares no reference there or nothing matches.
+ */
+export function routeRecordId(route, param = 'id') {
+  const value = route?.params?.[param]
+  const spec = refSpecs(route?.meta).find(([name]) => name === param)?.[1]
+  return spec ? resolveRef(spec.entity, value) : value
+}
+
+export function createViewerRouter(config = {}, { history: innerHistory } = {}) {
   const views = resolveViews(config)
   const routes = [{ path: '/', name: 'home', component: views.home }]
 
@@ -101,6 +159,7 @@ export function createViewerRouter(config = {}) {
       name: `${entity}-detail`,
       component: views.detail,
       props: (route) => ({ entity, id: route.params.id }),
+      meta: { refs: { id: entity } },
     })
   }
 
@@ -110,9 +169,9 @@ export function createViewerRouter(config = {}) {
   for (const record of config.routes ?? []) {
     routes.push(record)
   }
-  for (const [index, entry] of (config.legacyRoutes ?? []).entries()) {
-    routes.push(legacyRoute(entry, index))
-  }
+  const legacy = (config.legacyRoutes ?? []).map((entry, index) => legacyRoute(entry, index))
+  assertNoLanguageClash([...routes, ...legacy])
+  routes.push(...legacy)
   if (config.notFound !== false) {
     routes.push({
       path: '/:pathMatch(.*)*',
@@ -121,18 +180,73 @@ export function createViewerRouter(config = {}) {
     })
   }
 
+  const history = createLanguageHistory(innerHistory ?? createWebHashHistory())
   const router = createRouter({
-    history: createWebHashHistory(),
-    routes,
+    history,
+    routes: routes.map(withResolvedProps),
     scrollBehavior: config.scrollBehavior ?? defaultScrollBehavior,
+  })
+  const language = () => history.language ?? 'en'
+
+  // One name per filter, and a record named by its short id: an old address
+  // is read, and replaced by the canonical one.
+  const queryOptions = {
+    aliases: { ...QUERY_ALIASES, ...(config.queryAliases ?? {}) },
+    refs: { ...QUERY_REFS, ...(config.queryRefs ?? {}) },
+  }
+  router.beforeEach((to) => {
+    if (to.meta?.legacy) return true
+    const query = canonicalQuery(to.query, { ...queryOptions, aliases: { ...queryOptions.aliases, ...(to.meta?.queryAliases ?? {}) } })
+    return query ? { path: to.path, query, hash: to.hash } : true
   })
 
   // A route that names the entities it reads has them loaded before its view
   // exists, so the view never renders against records that are not there yet.
+  // A record route then finds its record by reference: none is the not-found
+  // page, and an address that is not the canonical one (another slug, no
+  // slug, the full UUID, another language's slug) is replaced by it.
   router.beforeResolve(async (to) => {
     const names = [...new Set(to.matched.flatMap((record) => record.meta?.entities ?? []))]
     if (names.length > 0) await loadEntities(names)
+    const specs = refSpecs(to.meta)
+    if (specs.length === 0) return true
+    await loadRefEntities(to.meta)
+    const params = {}
+    for (const [param, spec] of specs) {
+      const value = to.params[param]
+      if (value == null || value === '') continue
+      const record = findRecord(spec.entity, value, { language: language(), fields: spec.fields })
+      // No record: the view says so, as it does for any id it cannot find.
+      if (!record || !isUuid(record.id)) continue
+      await loadRecordName(spec.entity, record, language())
+      const canonical = canonicalRef(spec.entity, record, language(), spec.fields)
+      if (canonical !== value) params[param] = canonical
+    }
+    if (Object.keys(params).length === 0) return true
+    return { name: to.name, params: { ...to.params, ...params }, query: to.query, hash: to.hash }
   })
 
+  // Every link to a record route carries the record's reference, as far as
+  // what is loaded tells: its slug and short id, or its short id alone.
+  const resolve = router.resolve.bind(router)
+  router.resolve = (raw, current) => {
+    const target = resolve(raw, current)
+    const specs = refSpecs(target.meta)
+    if (specs.length === 0 || !target.name) return target
+    let changed = false
+    const params = { ...target.params }
+    for (const [param, spec] of specs) {
+      const value = params[param]
+      if (value == null || value === '') continue
+      const canonical = canonicalParam(spec.entity, value, language(), spec.fields)
+      if (canonical !== value) {
+        params[param] = canonical
+        changed = true
+      }
+    }
+    return changed ? resolve({ name: target.name, params, query: target.query, hash: target.hash }, current) : target
+  }
+
+  router.languageHistory = history
   return router
 }

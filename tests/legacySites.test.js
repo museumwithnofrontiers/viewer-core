@@ -40,19 +40,19 @@ describe('toNewSite', () => {
     expect(toNewSite('https://books.museumwnf.org/sign-up')).toBe('https://books.museumwnf.org/sign-up')
   })
 
-  it("sends legacy's Exhibition Trails to the Travels site, its tab and language in the query", () => {
-    const trail = '06c4a15f-0473-5ab8-a5ce-e85562d75351'
-    const itinerary = 'cbcc1e88-5eda-5ac4-8cf9-6b8fb6a20bad'
+  it("sends legacy's Exhibition Trails to the Travels site, its tab in the query and its language as the prefix", () => {
+    const trail = '06c4a15f'
+    const itinerary = 'cbcc1e88'
     const legacy = 'https://travels.museumwnf.org'
     expect(toNewSite(`${legacy}/travel_et_home.php`)).toBe(`${NEW}/travels/#/`)
     expect(toNewSite(`${legacy}/travel_et_trail.php?cid=tn`)).toBe(`${NEW}/travels/#/trails?country=tun`)
     expect(toNewSite(`${legacy}/travel_et_trail.php?tid=IAM`)).toBe(`${NEW}/travels/#/trails?project=IAM`)
-    expect(toNewSite(`${legacy}/travel_et_trailDetail.php?id=IAM;dz;1;en&fl=its`)).toBe(`${NEW}/travels/#/trail/${trail}?tab=its&lang=en`)
-    expect(toNewSite(`${legacy}/travel_et_trailDetail.php?id=IAM;dz;1;fr&fl=reltou`)).toBe(`${NEW}/travels/#/trail/${trail}?lang=fr`)
-    expect(toNewSite(`${legacy}/travel_et_itenary.php?id=IAM;tn;I;en;1&fl=des&itrNo=11`)).toBe(`${NEW}/travels/#/itinerary/${itinerary}?tab=des&lang=en`)
+    expect(toNewSite(`${legacy}/travel_et_trailDetail.php?id=IAM;dz;1;en&fl=its`)).toBe(`${NEW}/travels/#/en/trail/${trail}?tab=its`)
+    expect(toNewSite(`${legacy}/travel_et_trailDetail.php?id=IAM;dz;1;fr&fl=reltou`)).toBe(`${NEW}/travels/#/fr/trail/${trail}`)
+    expect(toNewSite(`${legacy}/travel_et_itenary.php?id=IAM;tn;I;en;1&fl=des&itrNo=11`)).toBe(`${NEW}/travels/#/en/itinerary/${itinerary}?tab=des`)
     // A legacy language code becomes ISO 639-1.
-    expect(toNewSite(`${legacy}/travel_et_trailDetail.php?id=IAM;dz;1;SE`)).toBe(`${NEW}/travels/#/trail/${trail}?lang=sv`)
-    expect(toNewSite(`${legacy}/travel_et_itenary.php?id=IAM;tn;I;ch;1`)).toBe(`${NEW}/travels/#/itinerary/${itinerary}?lang=zh`)
+    expect(toNewSite(`${legacy}/travel_et_trailDetail.php?id=IAM;dz;1;SE`)).toBe(`${NEW}/travels/#/sv/trail/${trail}`)
+    expect(toNewSite(`${legacy}/travel_et_itenary.php?id=IAM;tn;I;ch;1`)).toBe(`${NEW}/travels/#/zh/itinerary/${itinerary}`)
     // Legacy's tours and booking form have no new site.
     for (const href of [`${legacy}/`, `${legacy}/booking_form.php`, `${legacy}/travel_et_trail.php?cid=xx`]) expect(toNewSite(href)).toBe(href)
   })
@@ -63,10 +63,10 @@ describe('toNewSite', () => {
     expect(toNewSite('https://islamicart.museumwnf.org/exhibitions/ISL/')).toBe(`${NEW}/islamicart/#/exhibitions`)
     expect(toNewSite('https://islamicart.museumwnf.org/exhibitions/isl')).toBe(`${NEW}/islamicart/#/exhibitions`)
     expect(toNewSite('https://islamicart.museumwnf.org/pm_partner.php?id=Mus01;eg&type=museum&theme=ISL&')).toBe(
-      `${NEW}/islamicart/#/partner/f0c1b6b9-8198-5a97-9aea-8ebedfa90ca3`,
+      `${NEW}/islamicart/#/partner/f0c1b6b9`,
     )
     expect(toNewSite('https://islamicart.museumwnf.org/pm_partner.php?id=Mon02;tr&type=institution')).toBe(
-      `${NEW}/islamicart/#/partner/4f5bd5e0-0138-5ef6-8f9a-0bb1663130cb`,
+      `${NEW}/islamicart/#/partner/4f5bd5e0`,
     )
     // A partner page that names no partner, or a kind legacy never had, stays on legacy.
     for (const href of ['https://islamicart.museumwnf.org/pm_partner.php', 'https://islamicart.museumwnf.org/pm_partner.php?id=Mus01;eg&type=shop']) {
@@ -84,16 +84,16 @@ describe('toNewSite', () => {
     expect(toNewSite('https://sharinghistory.museumwnf.org/exhibitions/AWE/exh_items.php?eId=8')).toBe(`${NEW}/sharinghistory-migrations/#/`)
   })
 
-  it("sends an exhibition's page there, the language in the query", () => {
-    expect(toNewSite('https://exhibitions.museumwnf.org/water_in_islam/en/')).toBe(`${NEW}/water-in-islam/#/?lang=en`)
-    expect(toNewSite('https://exhibitions.museumwnf.org/water_in_islam/en/theme/2')).toBe(`${NEW}/water-in-islam/#/theme/2?lang=en`)
+  it("sends an exhibition's page there, the language as the prefix", () => {
+    expect(toNewSite('https://exhibitions.museumwnf.org/water_in_islam/en/')).toBe(`${NEW}/water-in-islam/#/en/`)
+    expect(toNewSite('https://exhibitions.museumwnf.org/water_in_islam/en/theme/2')).toBe(`${NEW}/water-in-islam/#/en/theme/2`)
   })
 
   it("gives an exhibition's legacy language as ISO 639-1: se, ch and si become sv, zh and sl", () => {
-    expect(toNewSite('https://exhibitions.museumwnf.org/water_in_islam/se/')).toBe(`${NEW}/water-in-islam/#/?lang=sv`)
-    expect(toNewSite('https://exhibitions.museumwnf.org/water_in_islam/ch/theme/2')).toBe(`${NEW}/water-in-islam/#/theme/2?lang=zh`)
-    expect(toNewSite('https://exhibitions.museumwnf.org/water_in_islam/si/')).toBe(`${NEW}/water-in-islam/#/?lang=sl`)
-    expect(toNewSite('https://exhibitions.museumwnf.org/water_in_islam/de/')).toBe(`${NEW}/water-in-islam/#/?lang=de`)
+    expect(toNewSite('https://exhibitions.museumwnf.org/water_in_islam/se/')).toBe(`${NEW}/water-in-islam/#/sv/`)
+    expect(toNewSite('https://exhibitions.museumwnf.org/water_in_islam/ch/theme/2')).toBe(`${NEW}/water-in-islam/#/zh/theme/2`)
+    expect(toNewSite('https://exhibitions.museumwnf.org/water_in_islam/si/')).toBe(`${NEW}/water-in-islam/#/sl/`)
+    expect(toNewSite('https://exhibitions.museumwnf.org/water_in_islam/de/')).toBe(`${NEW}/water-in-islam/#/de/`)
   })
 
   it("reads legacy's own domains, a www prefix and a stray space", () => {

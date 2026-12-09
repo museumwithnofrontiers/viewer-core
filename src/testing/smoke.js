@@ -10,6 +10,9 @@ import { createViewer } from '../createViewer.js'
  */
 export async function mountSite(config, messages, hash = '#/') {
   window.location.hash = hash
+  // The browser reports the change of address a moment later; the router
+  // must not take that report for a navigation of the visitor's.
+  await new Promise((resolve) => setTimeout(resolve))
   const app = createViewer({ ...config, messages })
   const host = document.createElement('div')
   document.body.appendChild(host)

@@ -9,24 +9,24 @@ describe('globalSearchUrl', () => {
     expect(globalSearchUrl({ q: 'mihrab' }, site({ globalSearch: false }))).toBeNull()
   })
 
-  it("carries the text, the language and the site's own slug", () => {
+  it("carries the text, the site's own slug as source, and the language as the prefix", () => {
     expect(globalSearchUrl({ q: 'mihrab', lang: 'ar' }, site({ globalSearch: true }))).toBe(
-      `${GLOBAL_SEARCH_URL}#/?q=mihrab&lang=ar&from=ceramics`
+      `${GLOBAL_SEARCH_URL}#/ar/?q=mihrab&source=ceramics`
     )
   })
 
   it('escapes the text and drops a language that is not a code', () => {
     const url = globalSearchUrl({ q: ' a&b=<c> ', lang: 'javascript:' }, site({ globalSearch: true }))
-    expect(url).toBe(`${GLOBAL_SEARCH_URL}#/?q=a%26b%3D%3Cc%3E&from=ceramics`)
+    expect(url).toBe(`${GLOBAL_SEARCH_URL}#/?q=a%26b%3D%3Cc%3E&source=ceramics`)
   })
 
   it('opens the search page itself with no text', () => {
-    expect(globalSearchUrl({}, site({ globalSearch: true }))).toBe(`${GLOBAL_SEARCH_URL}#/?from=ceramics`)
+    expect(globalSearchUrl({}, site({ globalSearch: true }))).toBe(`${GLOBAL_SEARCH_URL}#/?source=ceramics`)
   })
 
   it('takes another https address, and refuses anything else', () => {
     expect(globalSearchUrl({ q: 'x' }, site({ globalSearch: { url: 'https://example.org/search' } }))).toBe(
-      'https://example.org/search/#/?q=x&from=ceramics'
+      'https://example.org/search/#/?q=x&source=ceramics'
     )
     for (const url of ['http://example.org/', 'javascript:alert(1)', 'https://example.org/?x=1', 'nonsense']) {
       expect(globalSearchUrl({ q: 'x' }, site({ globalSearch: { url } }))).toBeNull()
@@ -34,9 +34,9 @@ describe('globalSearchUrl', () => {
   })
 
   it("with site: true, starts the search narrowed to the site's own items", () => {
-    expect(globalSearchUrl({ q: 'x' }, site({ globalSearch: { site: true } }))).toBe(`${GLOBAL_SEARCH_URL}#/?q=x&from=ceramics&site=ceramics`)
+    expect(globalSearchUrl({ q: 'x' }, site({ globalSearch: { site: true } }))).toBe(`${GLOBAL_SEARCH_URL}#/?q=x&source=ceramics&site=ceramics`)
     expect(globalSearchUrl({ q: 'x' }, site({ globalSearch: { url: 'https://example.org/search', site: true } }))).toBe(
-      'https://example.org/search/#/?q=x&from=ceramics&site=ceramics'
+      'https://example.org/search/#/?q=x&source=ceramics&site=ceramics'
     )
     // Only true narrows; a slug it cannot be sure of narrows nothing.
     expect(globalSearchUrl({ q: 'x' }, site({ globalSearch: { site: 'baroqueart' } }))).toBeNull()

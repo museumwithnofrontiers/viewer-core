@@ -1,4 +1,5 @@
 import { LEGACY_SITES, bareHost, legacyAddressRoute, legacyAddressTarget } from './legacyAddresses.js'
+import { buildAddress } from './addressCore.js'
 import { siblingSiteUrl } from './rights.js'
 
 // Links to legacy MWNF sites that have a new one (inventory-app#2482): the
@@ -33,7 +34,8 @@ export function toNewSite(href) {
  * (`site.origin`). Once that host points at the site, an old link such as
  * `/book/5/en` reaches the build's 404 page (`defineViewerConfig({
  * notFoundPage: true })`), which is the site itself: before the router
- * starts, the address becomes `<base>#/publication/<id>/en`. An address
+ * starts, the address becomes `<base>#/publication/<id>/en` (a language the
+ * old address carries becomes the prefix, ADR 009). An address
  * that names nothing goes to the not-found page. Does nothing without
  * `legacyHost`, on the site's home, or when the address already has a
  * route. Returns the address it moved to, or null.
@@ -53,7 +55,7 @@ export function openLegacyAddress(site, win = typeof window === 'undefined' ? un
   const rest = `/${pathname.slice(base.length)}`
   if (rest === '/' || rest === '/index.html' || rest === '/404.html') return null
   const route = legacyAddressRoute(`https://${bareHost(host)}${rest}${search}`) ?? rest
-  const target = `${base}#${route}`
+  const target = buildAddress({ base, path: route })
   win.history.replaceState(win.history.state, '', target)
   return target
 }

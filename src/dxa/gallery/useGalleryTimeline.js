@@ -64,7 +64,7 @@ export function useGalleryTimeline(data, collection, config = {}) {
   }
 
   /** The member items in `filters.country`'s period — the "See gallery" count. */
-  function timelineGalleryItems({ country, begin, end } = {}) {
+  function timelineGalleryItems({ country, from: begin, to: end } = {}) {
     const list = (items.value ?? []).filter((i) => inTimelineScope(i, country))
     return dateRange(list, { begin, end, mode: 'overlap' })
   }
@@ -85,8 +85,8 @@ export function useGalleryTimeline(data, collection, config = {}) {
     route: 'timeline-results',
     controls: [
       { key: 'country' },
-      { key: 'begin', options: (ctx) => yearBucketsFromRange(ctx.years.min, ctx.years.max, withEraWords(ctx.t, GALLERY_ERA_WORDS)) },
-      { key: 'end', options: (ctx) => yearBucketsFromRange(ctx.years.min, ctx.years.max, withEraWords(ctx.t, GALLERY_ERA_WORDS)) },
+      { key: 'from', options: (ctx) => yearBucketsFromRange(ctx.years.min, ctx.years.max, withEraWords(ctx.t, GALLERY_ERA_WORDS)) },
+      { key: 'to', options: (ctx) => yearBucketsFromRange(ctx.years.min, ctx.years.max, withEraWords(ctx.t, GALLERY_ERA_WORDS)) },
     ],
     eraWords: GALLERY_ERA_WORDS,
     gallery: {
@@ -107,7 +107,7 @@ export function useGalleryTimeline(data, collection, config = {}) {
     entity: 'items',
     // Named explicitly: there are no facets here for the default key list
     // to infer 'country' from, only the join's own scope function.
-    keys: ['country', 'begin', 'end'],
+    keys: ['country', 'from', 'to'],
     scope: (item, filters) => inTimelineScope(item, filters.country),
     dates: { mode: 'overlap' },
     sort: { undated: 'first' },
@@ -122,8 +122,8 @@ export function useGalleryTimeline(data, collection, config = {}) {
 
     summary: ({ filters, pageInfo, t }) => {
       const countryId = countryIdForCode(filters.country)
-      const begin = filters.begin ? Number(filters.begin) : null
-      const end = filters.end ? Number(filters.end) : null
+      const begin = filters.from ? Number(filters.from) : null
+      const end = filters.to ? Number(filters.to) : null
       const parts = [{
         label: t('timeline.results.galleryHeading'),
         value: countryId ? labelOf('countries', countryId) : t('timeline.form.allCountries'),

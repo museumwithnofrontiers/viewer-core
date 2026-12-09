@@ -429,12 +429,12 @@ describe('useExhibitionItemDetail', () => {
     // The popout shows the item's own years; only the link rounds them out
     // to centuries, as legacy's did.
     expect(country.range).toEqual([900, 950])
-    expect(country.searchTo('c-eg', country.range)).toEqual({ name: 'timeline-results', query: { country: 'c-eg', begin: 900, end: 1000 } })
+    expect(country.searchTo('c-eg', country.range)).toEqual({ name: 'timeline-results', query: { country: 'c-eg', from: 900, to: 1000 } })
 
     // The exhibition's own chronology has no country control: the link
     // carries no country the results page would ignore.
     const local = detailFor({ has_timeline: true, has_country_timeline: false }).related.timeline(of1400, ctx)
-    expect(local.searchTo('all', local.range)).toEqual({ name: 'timeline-results', query: { begin: 1300, end: 1500 } })
+    expect(local.searchTo('all', local.range)).toEqual({ name: 'timeline-results', query: { from: 1300, to: 1500 } })
   })
 
   it("looks for events in the item's own years, not its centuries (The Hijaz Railway's Fairouz)", () => {

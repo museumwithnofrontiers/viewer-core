@@ -13,13 +13,13 @@ describe('mwnfLinks.myCollection', () => {
 describe('myCollectionAddUrl', () => {
   it('carries the site, the id and the language, and nothing else', () => {
     expect(myCollectionAddUrl({ id: ID, title: 'Bowl', picture: 'x' }, 'ceramics', 'ar')).toBe(
-      `https://museumwithnofrontiers.github.io/my-collection/#/add?site=ceramics&id=${ID}&lang=ar`
+      `https://museumwithnofrontiers.github.io/my-collection/#/ar/add?site=ceramics&id=${ID}`
     )
   })
 
   it('takes the id itself, in any case', () => {
     expect(myCollectionAddUrl(ID.toUpperCase(), 'islamicart', 'en')).toBe(
-      `${mwnfLinks.myCollection}#/add?site=islamicart&id=${ID}&lang=en`
+      `${mwnfLinks.myCollection}#/en/add?site=islamicart&id=${ID}`
     )
   })
 

@@ -13,6 +13,7 @@ beforeEach(() => localStorage.clear())
 
 async function mountViewer(hash = '#/') {
   window.location.hash = hash
+  await new Promise((resolve) => setTimeout(resolve))
   const app = createViewer(config)
   const host = document.createElement('div')
   app.mount(host)
@@ -59,14 +60,15 @@ describe('createViewer', () => {
     // landed on the home page.
     const { app, host, router } = await mountViewer('#/things/1')
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/things/1'))
-    expect(router.currentRoute.value.query.lang).toBe('en')
+    expect(window.location.hash).toBe('#/en/things/1')
     await vi.waitFor(() => expect(host.innerHTML).toContain('<strong>bold</strong>'))
     app.unmount()
   })
 
-  it('carries the language in the URL of a multilingual website', async () => {
+  it('carries the language as the first segment of the address (ADR 009)', async () => {
     const { app, router } = await mountViewer()
-    await vi.waitFor(() => expect(router.currentRoute.value.query.lang).toBe('en'))
+    await vi.waitFor(() => expect(window.location.hash).toBe('#/en/'))
+    expect(router.currentRoute.value.query.lang).toBeUndefined()
     app.unmount()
   })
 })
