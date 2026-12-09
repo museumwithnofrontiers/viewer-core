@@ -11,8 +11,8 @@ afterEach(() => setAddressLanguage(null))
 describe('siteAddress', () => {
   it('builds an address on this site, with the visitor\'s language as the prefix', () => {
     setAddressLanguage('fr')
-    expect(siteAddress({ path: '/item/ataifor-bowl-9fd48483' }, site)).toBe(
-      'https://museumwithnofrontiers.github.io/islamicart/#/fr/item/ataifor-bowl-9fd48483',
+    expect(siteAddress({ path: '/item/ataifor-bowl-9b4f89d0' }, site)).toBe(
+      'https://museumwithnofrontiers.github.io/islamicart/#/fr/item/ataifor-bowl-9b4f89d0',
     )
     expect(siteAddress({ path: '/' }, site)).toBe('https://museumwithnofrontiers.github.io/islamicart/#/fr/')
   })
@@ -32,8 +32,8 @@ describe('siteAddress', () => {
   })
 
   it('moves a ?lang= into the prefix and keeps the rest of the query', () => {
-    expect(siteAddress({ site: 'travels', path: '/trail/06c4a15f?tab=its&lang=en' }, site)).toBe(
-      'https://museumwithnofrontiers.github.io/travels/#/en/trail/06c4a15f?tab=its',
+    expect(siteAddress({ site: 'travels', path: '/trail/62d75351?tab=its&lang=en' }, site)).toBe(
+      'https://museumwithnofrontiers.github.io/travels/#/en/trail/62d75351?tab=its',
     )
   })
 
@@ -49,17 +49,17 @@ describe('siteAddress', () => {
   })
 
   it('reads an address back', () => {
-    expect(parseSiteAddress('https://x.org/islamicart/#/fr/item/a-9fd48483?page=2')).toEqual({
+    expect(parseSiteAddress('https://x.org/islamicart/#/fr/item/a-9b4f89d0?page=2')).toEqual({
       base: 'https://x.org/islamicart',
       lang: 'fr',
-      path: '/item/a-9fd48483?page=2',
+      path: '/item/a-9b4f89d0?page=2',
     })
     expect(buildAddress({ base: 'https://x.org/a/', path: '/b' })).toBe('https://x.org/a/#/b')
   })
 
   it('gives an exporter the new address of a legacy one', () => {
     expect(legacyAddressUrl('https://travels.museumwnf.org/travel_et_trailDetail.php?id=IAM;dz;1;en&fl=its')).toBe(
-      'https://museumwithnofrontiers.github.io/travels/#/en/trail/06c4a15f?tab=its',
+      'https://museumwithnofrontiers.github.io/travels/#/en/trail/62d75351?tab=its',
     )
     expect(legacyAddressUrl('https://islamicart.museumwnf.org/database.php', { lang: 'ar' })).toBe(
       'https://museumwithnofrontiers.github.io/islamicart/#/ar/database',

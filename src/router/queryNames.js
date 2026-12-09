@@ -91,7 +91,7 @@ export function resolveQueryRef(key, value, entities = QUERY_REFS[key] ?? []) {
   if (!/^[0-9a-f]{8}$/i.test(text)) return value
   const short = text.toLowerCase()
   for (const entity of entities) {
-    const found = (entityRef(entity).value ?? []).filter((record) => isUuid(record?.id) && record.id.toLowerCase().startsWith(short))
+    const found = (entityRef(entity).value ?? []).filter((record) => isUuid(record?.id) && shortId(record.id) === short)
     if (found.length === 1) return found[0].id
   }
   return value

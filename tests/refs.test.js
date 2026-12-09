@@ -37,10 +37,22 @@ describe('slugify', () => {
 })
 
 describe('references', () => {
-  it('is the slug and the short id: the first 8 hexadecimal characters of the UUID', () => {
-    expect(shortId(ATAIFOR_3)).toBe('9fd48483')
-    expect(recordRef(ATAIFOR_3, '*Ataifor* (bowl).')).toBe('ataifor-bowl-9fd48483')
-    expect(recordRef(ATAIFOR_3, '')).toBe('9fd48483')
+  it('is the slug and the short id: the last 8 hexadecimal characters of the UUID', () => {
+    expect(shortId(ATAIFOR_3)).toBe('9b4f89d0')
+    expect(recordRef(ATAIFOR_3, '*Ataifor* (bowl).')).toBe('ataifor-bowl-9b4f89d0')
+    expect(recordRef(ATAIFOR_3, '')).toBe('9b4f89d0')
+  })
+
+  // A record created in the inventory's panel has a UUIDv7: its first
+  // characters are its creation time, the same for every record created in
+  // that minute (comics-library's 1,081 items share their first 8). The last
+  // ones are random.
+  it('tells apart two records created in the same minute', () => {
+    const first = '01a2320a-4f84-7dbe-b1e7-eda4fa910b13'
+    const second = '01a2320a-4f86-7502-b489-6ca34d6cc7a9'
+    expect(shortId(first)).toBe('fa910b13')
+    expect(shortId(second)).not.toBe(shortId(first))
+    expect(sharedShortIds([{ id: first }, { id: second }])).toEqual([])
   })
 
   it('gives the two "*Ataifor* (bowl)." items of islamicart different addresses', () => {
@@ -48,18 +60,18 @@ describe('references', () => {
   })
 
   it('reads the short id, or the full UUID, with or without a slug', () => {
-    expect(parseRef('ataifor-bowl-9fd48483')).toEqual({ uuid: null, short: '9fd48483', slug: 'ataifor-bowl' })
-    expect(parseRef('9fd48483')).toEqual({ uuid: null, short: '9fd48483', slug: '' })
-    expect(parseRef(ATAIFOR_3)).toEqual({ uuid: ATAIFOR_3, short: '9fd48483', slug: '' })
+    expect(parseRef('ataifor-bowl-9b4f89d0')).toEqual({ uuid: null, short: '9b4f89d0', slug: 'ataifor-bowl' })
+    expect(parseRef('9b4f89d0')).toEqual({ uuid: null, short: '9b4f89d0', slug: '' })
+    expect(parseRef(ATAIFOR_3)).toEqual({ uuid: ATAIFOR_3, short: '9b4f89d0', slug: '' })
     expect(parseRef(`ataifor-bowl-${ATAIFOR_3}`).uuid).toBe(ATAIFOR_3)
     expect(parseRef('ataifor-bowl')).toBeNull()
   })
 
   it('finds a record by its short id only, whatever the slug says', () => {
     const records = [{ id: ATAIFOR_3 }, { id: ATAIFOR_2 }]
-    expect(findByRef(records, 'ataifor-bowl-9fd48483').id).toBe(ATAIFOR_3)
-    expect(findByRef(records, 'something-else-9fd48483').id).toBe(ATAIFOR_3)
-    expect(findByRef(records, 'a80ae3b6').id).toBe(ATAIFOR_2)
+    expect(findByRef(records, 'ataifor-bowl-9b4f89d0').id).toBe(ATAIFOR_3)
+    expect(findByRef(records, 'something-else-9b4f89d0').id).toBe(ATAIFOR_3)
+    expect(findByRef(records, '2c3eac51').id).toBe(ATAIFOR_2)
     expect(findByRef(records, ATAIFOR_2).id).toBe(ATAIFOR_2)
     expect(findByRef(records, 'ffffffff')).toBeNull()
   })
@@ -70,9 +82,9 @@ describe('references', () => {
       { id: '5b0d2f8e-9999-5f3e-9a1b-2c3d4e5f6a7b', name: 'Tiled stove' },
     ]
     const slugOf = (record) => slugify(record.name)
-    expect(findByRef(records, 'tiled-stove-5b0d2f8e', { slugOf }).name).toBe('Tiled stove')
-    expect(findByRef(records, '5b0d2f8e', { slugOf })).toBeNull()
-    expect(sharedShortIds(records).map(([short]) => short)).toEqual(['5b0d2f8e'])
-    expect(indexByShortId(records).get('5b0d2f8e')).toHaveLength(2)
+    expect(findByRef(records, 'tiled-stove-4e5f6a7b', { slugOf }).name).toBe('Tiled stove')
+    expect(findByRef(records, '4e5f6a7b', { slugOf })).toBeNull()
+    expect(sharedShortIds(records).map(([short]) => short)).toEqual(['4e5f6a7b'])
+    expect(indexByShortId(records).get('4e5f6a7b')).toHaveLength(2)
   })
 })

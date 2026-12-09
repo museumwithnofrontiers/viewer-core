@@ -711,7 +711,9 @@ applied by the router every website shares:
   plural, a list under a record a path under it (`/partner/<ref>/items`), a
   search page's results `/<page>/results`;
 - **a record's reference** is `<slug>-<short id>`: the slug of its name in
-  the page's language, and the first 8 hexadecimal characters of its UUID.
+  the page's language, and the last 8 hexadecimal characters of its UUID
+  (the first ones of a UUIDv7, a record created in the panel, are its
+  creation time, shared by every record created in the same minute).
   A route declares its reference params and the entity each names,
   `meta: { refs: { id: 'items' } }` (`{ id: { entity, name: 'title' } }` when
   the name is another translated field). The router then finds the record by

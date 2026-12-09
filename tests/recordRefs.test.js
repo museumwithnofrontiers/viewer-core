@@ -44,40 +44,40 @@ beforeEach(() => localStorage.clear())
 describe('a record route', () => {
   it('replaces a full UUID by the canonical reference', async () => {
     const { address, router } = await open(`/en/work/${ATAIFOR}`)
-    expect(address()).toBe('/en/work/ataifor-bowl-9fd48483')
-    expect(router.currentRoute.value.params.id).toBe('ataifor-bowl-9fd48483')
+    expect(address()).toBe('/en/work/ataifor-bowl-9b4f89d0')
+    expect(router.currentRoute.value.params.id).toBe('ataifor-bowl-9b4f89d0')
   })
 
   it('replaces no slug, or the wrong one', async () => {
-    expect((await open('/en/work/9fd48483')).address()).toBe('/en/work/ataifor-bowl-9fd48483')
-    expect((await open('/en/work/a-bowl-9fd48483')).address()).toBe('/en/work/ataifor-bowl-9fd48483')
+    expect((await open('/en/work/9b4f89d0')).address()).toBe('/en/work/ataifor-bowl-9b4f89d0')
+    expect((await open('/en/work/a-bowl-9b4f89d0')).address()).toBe('/en/work/ataifor-bowl-9b4f89d0')
   })
 
   it('gives the slug in the address\'s language, falling back as the record does', async () => {
-    expect((await open('/fr/work/ataifor-bowl-9fd48483')).address()).toBe('/fr/work/ataifor-ecuelle-9fd48483')
-    expect((await open('/ar/work/9fd48483')).address()).toBe(`/ar/work/${encodeURI('الطيفور-صحن-مقعر')}-9fd48483`)
+    expect((await open('/fr/work/ataifor-bowl-9b4f89d0')).address()).toBe('/fr/work/ataifor-ecuelle-9b4f89d0')
+    expect((await open('/ar/work/9b4f89d0')).address()).toBe(`/ar/work/${encodeURI('الطيفور-صحن-مقعر')}-9b4f89d0`)
   })
 
   it('hands the view the full UUID', async () => {
-    const { props } = await open('/en/work/ataifor-bowl-9fd48483')
+    const { props } = await open('/en/work/ataifor-bowl-9b4f89d0')
     expect(props()).toBe(ATAIFOR)
-    expect(routeRecordId({ params: { id: 'x-9fd48483' }, meta: { refs: { id: 'works' } } })).toBe(ATAIFOR)
+    expect(routeRecordId({ params: { id: 'x-9b4f89d0' }, meta: { refs: { id: 'works' } } })).toBe(ATAIFOR)
   })
 
   it('changes the slug with the language the visitor switches to', async () => {
-    const { locale, address } = await open('/en/work/ataifor-bowl-9fd48483?page=2')
+    const { locale, address } = await open('/en/work/ataifor-bowl-9b4f89d0?page=2')
     locale.value = 'fr'
-    await vi.waitFor(() => expect(address()).toBe('/fr/work/ataifor-ecuelle-9fd48483?page=2'))
+    await vi.waitFor(() => expect(address()).toBe('/fr/work/ataifor-ecuelle-9b4f89d0?page=2'))
   })
 
   it('writes the canonical reference into a link that names the full UUID', async () => {
-    const { router } = await open('/en/work/9fd48483')
-    expect(router.resolve({ name: 'work', params: { id: ATAIFOR } }).href).toBe('/en/work/ataifor-bowl-9fd48483')
-    expect(router.resolve({ name: 'work', params: { id: 'a80ae3b6-0e85-5e1b-93e6-f4552c3eac51' } }).href).toBe('/en/work/ataifor-bowl-a80ae3b6')
+    const { router } = await open('/en/work/9b4f89d0')
+    expect(router.resolve({ name: 'work', params: { id: ATAIFOR } }).href).toBe('/en/work/ataifor-bowl-9b4f89d0')
+    expect(router.resolve({ name: 'work', params: { id: 'a80ae3b6-0e85-5e1b-93e6-f4552c3eac51' } }).href).toBe('/en/work/ataifor-bowl-2c3eac51')
   })
 
   it('carries the full UUID for two records that share a short id, and the slug chooses', async () => {
-    const { address } = await open('/en/work/tiled-stove-5b0d2f8e')
+    const { address } = await open('/en/work/tiled-stove-4e5f6a7b')
     expect(address()).toBe('/en/work/tiled-stove-5b0d2f8e-9999-5f3e-9a1b-2c3d4e5f6a7b')
   })
 })
@@ -98,7 +98,7 @@ describe('the filters', () => {
   })
 
   it('name a record by its short id', async () => {
-    expect((await list(`/en/works?partner=7712e497-33e4-5529-91c3-47abff00f87c`))()).toBe('/en/works?partner=7712e497')
+    expect((await list(`/en/works?partner=7712e497-33e4-5529-91c3-47abff00f87c`))()).toBe('/en/works?partner=ff00f87c')
   })
 
   it('keep the full UUID where the site says so', async () => {

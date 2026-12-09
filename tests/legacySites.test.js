@@ -41,8 +41,8 @@ describe('toNewSite', () => {
   })
 
   it("sends legacy's Exhibition Trails to the Travels site, its tab in the query and its language as the prefix", () => {
-    const trail = '06c4a15f'
-    const itinerary = 'cbcc1e88'
+    const trail = '62d75351'
+    const itinerary = 'b6a20bad'
     const legacy = 'https://travels.museumwnf.org'
     expect(toNewSite(`${legacy}/travel_et_home.php`)).toBe(`${NEW}/travels/#/`)
     expect(toNewSite(`${legacy}/travel_et_trail.php?cid=tn`)).toBe(`${NEW}/travels/#/trails?country=tun`)
@@ -63,10 +63,10 @@ describe('toNewSite', () => {
     expect(toNewSite('https://islamicart.museumwnf.org/exhibitions/ISL/')).toBe(`${NEW}/islamicart/#/exhibitions`)
     expect(toNewSite('https://islamicart.museumwnf.org/exhibitions/isl')).toBe(`${NEW}/islamicart/#/exhibitions`)
     expect(toNewSite('https://islamicart.museumwnf.org/pm_partner.php?id=Mus01;eg&type=museum&theme=ISL&')).toBe(
-      `${NEW}/islamicart/#/partner/f0c1b6b9`,
+      `${NEW}/islamicart/#/partner/dfa90ca3`,
     )
     expect(toNewSite('https://islamicart.museumwnf.org/pm_partner.php?id=Mon02;tr&type=institution')).toBe(
-      `${NEW}/islamicart/#/partner/4f5bd5e0`,
+      `${NEW}/islamicart/#/partner/663130cb`,
     )
     // A partner page that names no partner, or a kind legacy never had, stays on legacy.
     for (const href of ['https://islamicart.museumwnf.org/pm_partner.php', 'https://islamicart.museumwnf.org/pm_partner.php?id=Mus01;eg&type=shop']) {

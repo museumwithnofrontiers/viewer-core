@@ -21,10 +21,16 @@ export function isUuid(value) {
   return typeof value === 'string' && UUID.test(value)
 }
 
-/** The first 8 hexadecimal characters of a UUID; any other id as it is. */
+/**
+ * The last 8 hexadecimal characters of a UUID; any other id as it is. The
+ * last, not the first: a record created in the inventory's panel has a
+ * UUIDv7, whose first characters are its creation time, shared by every
+ * record created in the same minute. The last ones are random in a v7 and
+ * hash bits in the importer's v5, so they tell records apart in both.
+ */
 export function shortId(id) {
   const text = String(id ?? '')
-  return isUuid(text) ? text.slice(0, SHORT_ID_LENGTH).toLowerCase() : text
+  return isUuid(text) ? text.slice(-SHORT_ID_LENGTH).toLowerCase() : text
 }
 
 // Latin letters that do not decompose into a base letter and a mark.
@@ -103,7 +109,7 @@ export function parseRef(ref) {
   const text = String(ref ?? '').trim().toLowerCase()
   if (!text) return null
   let match = TRAILING_UUID.exec(text)
-  if (match) return { uuid: match[1], short: match[1].slice(0, SHORT_ID_LENGTH), slug: text.slice(0, match.index) }
+  if (match) return { uuid: match[1], short: shortId(match[1]), slug: text.slice(0, match.index) }
   match = TRAILING_SHORT.exec(text)
   if (match) return { uuid: null, short: match[1], slug: text.slice(0, match.index) }
   return null
