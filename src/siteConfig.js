@@ -1,4 +1,5 @@
 import { getCurrentInstance, inject } from 'vue'
+import { trimSlashes } from './addressCore.js'
 import { VIEWER_CONFIG } from './injectionKeys.js'
 
 // `dataset.config.js` is the whole declaration of a website. What a site
@@ -31,7 +32,7 @@ const ABSOLUTE = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i
 export function mediaUrl(path, size = 'hi_res') {
   if (!path) return null
   if (ABSOLUTE.test(path)) return path
-  const host = String(useSiteConfig().media?.legacyHost ?? '').replace(/\/+$/, '')
+  const host = trimSlashes(useSiteConfig().media?.legacyHost)
   if (!host) return null
   return `${host}/${size}/${String(path).replace(/^\/+/, '')}`
 }

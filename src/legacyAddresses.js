@@ -264,7 +264,7 @@ function rowFor(url) {
 function routeFor(row, url) {
   // A legacy text may write the address with a space before its closing `>`.
   const pathname = decodeURIComponent(url.pathname).trim() || '/'
-  const path = pathname.replace(/\/+$/, '') || '/'
+  const path = trimSlashes(pathname) || '/'
   if (row.family === 'gallery' || row.family === 'explore' || row.family === 'galleries') return `${path}${url.search}`
   if (row.family === 'minisite') return '/'
   if (RECORD_PAGES[row.family]) return RECORD_PAGES[row.family](path, url)
