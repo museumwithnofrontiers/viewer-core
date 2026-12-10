@@ -1,7 +1,7 @@
 import { useRouter } from 'vue-router'
 import { mwnfLinks } from './conventions.js'
 import { useDataPackage } from './composables/useDataPackage.js'
-import { useSiteConfig } from './siteConfig.js'
+import { siteAddress, siteOrigin } from './addresses.js'
 
 // A site's rights and the address of one of its pages — two facts a
 // citation needs that neither `citation()` nor the data package can know by
@@ -30,14 +30,6 @@ export function useSiteRights() {
   }
 }
 
-// The declared origin without the trailing slashes a site may have put on it
-// (a loop, not a regular expression: an origin is the site's own input).
-function siteOrigin() {
-  let origin = String(useSiteConfig().site?.origin ?? '')
-  while (origin.endsWith('/')) origin = origin.slice(0, -1)
-  return origin
-}
-
 /**
  * The address of `route` on this deployment: the declared `site.origin`
  * plus the hash the router would put in the location bar for it. Null when
@@ -55,18 +47,17 @@ export function sourceUrl(route) {
     typeof route === 'object' && route !== null && typeof route.fullPath === 'string'
       ? route.fullPath
       : useRouter().resolve(route).fullPath
-  return `${origin}/#${fullPath}`
+  return siteAddress({ path: fullPath })
 }
 
 /**
- * The address of `path` (a router path, e.g. `/item/<id>`) on the sibling
- * site `slug`: every site is deployed beside the others, one path segment
- * under a common parent, so a sibling's origin is this site's with its last
- * segment swapped. Null when the site declares no origin, or no slug is given.
+ * The address of `path` (a router path, e.g. `/item/<ref>`) on the sibling
+ * site `slug`, through the one address builder (`siteAddress`): every site is
+ * deployed beside the others, one path segment under a common parent. `lang`
+ * is the language prefix, the visitor's by default. Null when the site
+ * declares no origin, or no slug is given.
  */
-export function siblingSiteUrl(slug, path) {
-  const origin = siteOrigin()
-  if (!origin || !slug) return null
-  const parent = origin.slice(0, origin.lastIndexOf('/'))
-  return `${parent}/${slug}/#${path}`
+export function siblingSiteUrl(slug, path, lang) {
+  if (!siteOrigin() || !slug) return null
+  return siteAddress({ site: slug, path, lang })
 }

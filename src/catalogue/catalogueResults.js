@@ -38,7 +38,7 @@ export function useCatalogueResults(spec, { entity: routeEntity = '' } = {}) {
   const dates = current.value.dates
   const keys = current.value.keys ?? [
     ...Object.keys(current.value.facets ?? {}),
-    ...(dates ? [dates.begin ?? 'begin', dates.end ?? 'end'] : []),
+    ...(dates ? [dates.begin ?? 'from', dates.end ?? 'to'] : []),
   ]
   const { filters, page, active, apply, reset, goToPage } = useListQuery({ keys })
 
@@ -78,8 +78,8 @@ export function useCatalogueResults(spec, { entity: routeEntity = '' } = {}) {
     if (s.narrow) list = s.narrow(list, filters, helpers)
     if (s.dates) {
       list = dateRange(list, {
-        begin: filters[s.dates.begin ?? 'begin'],
-        end: filters[s.dates.end ?? 'end'],
+        begin: filters[s.dates.begin ?? 'from'],
+        end: filters[s.dates.end ?? 'to'],
         mode: s.dates.mode ?? 'overlap',
         fields: s.dates.fields,
       })

@@ -156,13 +156,13 @@ describe('useGalleryTimeline', () => {
   })
 
   it('counts the member items overlapping a period', () => {
-    expect(timeline.timelineGalleryItems({ country: 'eg', begin: '850', end: '1000' }).length).toBe(1)
+    expect(timeline.timelineGalleryItems({ country: 'eg', from: '850', to: '1000' }).length).toBe(1)
     expect(timeline.timelineGalleryItems({}).length).toBe(1) // only item-1 is dated
   })
 
   it('the results spec carries the country/period controls and the gallery cross-link', () => {
     expect(timeline.timelineResults.route).toBe('timeline-results')
-    expect(timeline.timelineResults.controls.map((c) => c.key)).toEqual(['country', 'begin', 'end'])
+    expect(timeline.timelineResults.controls.map((c) => c.key)).toEqual(['country', 'from', 'to'])
     expect(timeline.timelineResults.gallery.route).toBe('timeline-gallery')
   })
 
@@ -351,7 +351,7 @@ describe('useGalleryItemDetail', () => {
     expect(d.related.timeline(items.value[1], { t })).toBeNull()
     const popout = d.related.timeline(items.value[0], { t })
     expect(popout.range).toEqual([900, 1000])
-    expect(popout.searchTo('eg', [900, 1000])).toEqual({ name: 'timeline-results', query: { country: 'eg', begin: 900, end: 1000 } })
+    expect(popout.searchTo('eg', [900, 1000])).toEqual({ name: 'timeline-results', query: { country: 'eg', from: 900, to: 1000 } })
   })
 })
 describe('countryUrlCode (W1r, pass 8)', () => {

@@ -1,5 +1,6 @@
 import { watch } from 'vue'
 import { START_LOCATION } from 'vue-router'
+import { setAddressLanguage } from '../addresses.js'
 import { LEGACY_LANGUAGE_CODES } from './legacyLanguageCodes.js'
 
 // Which language a visitor gets, decided once, in one place.
@@ -88,20 +89,37 @@ export function resolveInitialLanguage(offered) {
 }
 
 /**
- * On a website offering more than one language the URL is the source of truth:
- * `?lang=` carries it, so a page can be linked, bookmarked and shared in the
- * language it was read in. A single-language website never gets the parameter.
+ * The URL is the source of truth for the language (ADR 009, D): every
+ * address starts with its two-letter code, `#/fr/item/…`, single-language
+ * websites included, so a page can be linked, bookmarked and shared in the
+ * language it was read in. The router's history (`createLanguageHistory`)
+ * adds and removes the code, so no route, link or legacy shape carries it.
  *
- * It is a query parameter rather than a path segment because the legacy routes
- * these websites reproduce are matched by path: prefixing them would break
- * every URL that has ever been published.
+ * An address without a code, or with one the website does not offer, is
+ * negotiated (the visitor's stored choice, the browser's languages, the
+ * website's base language) and replaced. An old `?lang=xx` becomes the
+ * prefix. The switcher changes only the prefix, and a record's reference
+ * follows the language.
  */
-export function connectLanguageToRouter({ locale, offered, router }) {
-  const multilingual = offered.length > 1
+/**
+ * The language code the address the visitor arrived on (or went back to)
+ * asked for, before the website negotiated it against the languages it offers: My Collection's add link
+ * names the item's language this way, which its interface may not offer.
+ * Null before the first navigation or without the language history.
+ */
+export function requestedLanguage(router) {
+  return router?.options?.history?.asked ?? null
+}
 
-  // The navigation under way, from the guard until it lands. Its URL already
-  // carries the language the guard set; rewriting the page being left
-  // instead cancels it, and the visitor stays there in the new language.
+export function connectLanguageToRouter({ locale, offered, router }) {
+  const history = router.options.history
+  if (typeof history?.rewrite !== 'function') {
+    throw new Error('connectLanguageToRouter needs the router of createViewerRouter, whose history carries the language.')
+  }
+
+  // The navigation under way, from the guard until it lands. A change of
+  // language while it is under way is written by `afterEach`; a navigation
+  // of its own then would cancel the one the visitor asked for.
   let pending = null
   const settle = (to) => {
     if (pending === to) pending = null
@@ -109,43 +127,64 @@ export function connectLanguageToRouter({ locale, offered, router }) {
 
   router.beforeEach((to) => {
     pending = to
+    const asked = Array.isArray(to.query.lang) ? to.query.lang[0] : to.query.lang
+    // What an address asked for, before it is negotiated: a page whose
+    // content has a language of its own reads it (`requestedLanguage`). Kept
+    // until another address asks for another code (an old `?lang=`, the
+    // address the visitor arrives on or goes back to): the website's own
+    // navigations carry the negotiated one.
+    const fromAddress = asked || (history.requested && history.requested !== history.language ? history.requested : null)
+    if (fromAddress) history.asked = String(fromAddress).toLowerCase()
     const next = negotiateLanguage(offered, {
-      requested: multilingual ? to.query.lang : undefined,
+      // The address's own language before the first navigation and after
+      // back or forward; the current one for a link inside the site.
+      requested: asked || history.language || history.requested || undefined,
       stored: readStoredLanguage(),
       preferred: browserLanguages(),
     })
+    history.language = next
+    setAddressLanguage(next)
     if (locale.value !== next) locale.value = next
-    if (multilingual && to.query.lang !== next) {
-      // Resolves on the second pass, when the query already says `next`.
-      return { ...to, query: { ...to.query, lang: next }, replace: true }
+    if ('lang' in to.query) {
+      const { lang, ...query } = to.query
+      return { path: to.path, query, hash: to.hash, replace: true }
     }
     return true
   })
 
   router.afterEach((to, from, failure) => {
     settle(to)
+    if (failure) return
     // The visitor switched language while this page loaded.
-    if (!failure && multilingual && to.query.lang !== locale.value) {
-      router.replace({ query: { ...to.query, lang: locale.value } })
+    if (history.language !== locale.value) {
+      switchTo(locale.value)
+      return
     }
+    // Back or forward to an address whose code the website does not offer.
+    history.rewrite()
   })
   router.onError((error, to) => settle(to))
 
-  // A change of language from the switcher rewrites the URL. Not while a
+  function switchTo(code) {
+    history.language = code
+    setAddressLanguage(code)
+    history.rewrite()
+    const current = router.currentRoute.value
+    // Once more through the guards: a record's reference follows the language.
+    router.replace({ path: current.path, query: current.query, hash: current.hash, force: true }).catch(() => {})
+  }
+
+  // A change of language from the switcher rewrites the address. Not while a
   // navigation is under way (see `pending`), and so not before the first one
   // has resolved: the router is then still at its start location, `/`, and a
-  // replace from there cancels the navigation the visitor arrived with, so
-  // every deep link landed on the home page. The guard above puts the
-  // language in the URL of that first navigation itself.
+  // navigation from there cancels the one the visitor arrived with.
   watch(
     locale,
     (code) => {
       applyDocumentLanguage(code)
       storeLanguage(code)
       const current = router.currentRoute.value
-      if (multilingual && !pending && current !== START_LOCATION && current.query.lang !== code) {
-        router.replace({ query: { ...current.query, lang: code } })
-      }
+      if (!pending && current !== START_LOCATION && history.language !== code) switchTo(code)
     },
     { immediate: true }
   )

@@ -236,6 +236,7 @@ normally reaches for that instead of calling `mergeMessages` itself.
 | `<I18nTextInline keypath tag="span">` | the same, without the surrounding paragraph |
 | `mergeMessages(...catalogues)` | the merge rule above |
 | `negotiateLanguage`, `isRtl`, `LEGACY_LANGUAGE_CODES` | the language rules, for a website that needs them directly |
+| `requestedLanguage(router)` | the code the address asked for before the website negotiated it: a page whose content has a language of its own (My Collection's add link) |
 | `renderBlock(text, { breaks, glossary })`, `renderInline(text, { breaks, glossary })`, `renderPlain(text)` | the Markdown pipeline `I18nText`/`I18nTextInline` render through, for a website that needs it directly (a data-package field, not a text) |
 | `md(text, { glossary, breaks = true })`, `mdInline(text, { glossary })`, `mdStrip(text)` | the same three, under the record-field convention: `''` for a missing text, line breaks kept by default (a text in the dictionary is prose; a record's field is typed with breaks on purpose) |
 
@@ -281,12 +282,12 @@ one.
 
 ### Language
 
-`createViewer` resolves the language once: `?lang=` in the URL, then the
-visitor's remembered choice, then their browser's preferences, then English —
-skipping at every step anything the website does not offer. On a website
-offering more than one language the URL carries `?lang=`, so a page can be
-linked and shared in the language it was read in; a single-language website
-never gets the parameter. Legacy MWNF's own codes `se`, `ch` and `si`
+`createViewer` resolves the language from the address's first segment
+(`#/fr/…`), then the visitor's remembered choice, then their browser's
+preferences, then English — skipping at every step anything the website does
+not offer. Every address carries it, single-language websites included
+(ADR 009), so a page can be linked and shared in the language it was read in;
+an old `?lang=` becomes the prefix, and the switcher changes only the prefix. Legacy MWNF's own codes `se`, `ch` and `si`
 (`LEGACY_LANGUAGE_CODES`) select `sv`, `zh` and `sl` on a website that offers
 the ISO code, so an old link keeps its language. `lang` and `dir` are set on
 `<html>`, so a right-to-left language renders right to left.
@@ -572,11 +573,15 @@ below for whichever future site needs its own).
 | `useSiteConfig()` | the configuration `createViewer` received, injected inside a component and read from the application outside one |
 | `mediaUrl(path, size = 'hi_res')` | `${config.media.legacyHost}/${size}/${path}` for a legacy media path the package carries; an address is returned as it is |
 | `useSiteRights()` | `{ holder, termsUrl, attribution }` from the data package's `manifest.rights`; a package with no such block offers no holder or attribution, and `termsUrl` falls back to `mwnfLinks.legalNotice` |
-| `sourceUrl(route)` | `${config.site.origin}/#${path}` for `route` — a route already resolved (its `fullPath` read as it is) or a raw location the installed router resolves; null when the website declares no `site.origin` |
-| `globalSearchUrl({ q, lang })` | the global search's address for `q` in `lang`, with this site's slug as `from` (and as `site` with `globalSearch.site: true`); null unless the site sets `globalSearch`. It never takes an address from content: the search site accepts only slugs from its own list of sites |
+| `siteAddress({ site, path, query, lang, base })` | **the one builder of every address** (ADR 009): `<base>/#/<lang><path>?<query>`. `site` is another site's slug (this one when omitted), beside this one or under `NEW_SITES_PARENT`; `lang` is the visitor's language by default, none with `null` (the target negotiates); a `lang` in the query becomes the prefix. Null for a slug that is not one |
+| `buildAddress({ base, path, query, lang })`, `parseSiteAddress(address)` | the same without a site config (an exporter's, through `/legacy-addresses`), and its reverse |
+| `recordRef(id, name)`, `slugify(name)`, `shortId(id)`, `parseRef(ref)`, `findByRef(records, ref)` | a record's reference `<slug>-<short id>` and its parts (ADR 009, B) |
+| `routeRecordId(route, param = 'id')` | the full UUID a reference param of the route names (`meta.refs`) |
+| `sourceUrl(route)` | the address of `route` on this site (`siteAddress`), language included, for — a route already resolved (its `fullPath` read as it is) or a raw location the installed router resolves; null when the website declares no `site.origin` |
+| `globalSearchUrl({ q, lang })` | the global search's address for `q` in `lang` (the prefix), with this site's slug as `source` (and as `site` with `globalSearch.site: true`); null unless the site sets `globalSearch`. It never takes an address from content: the search site accepts only slugs from its own list of sites |
 | `useGlobalSearch()` | `{ enabled, url(q, lang) }` for a component, such as viewer-layout's search box |
 | `siteSlug()` | this site's slug: `site.slug`, else the last segment of `site.origin`; null when neither is a valid slug |
-| `myCollectionAddUrl(record, site, lang)` | `<mwnfLinks.myCollection>#/add?site=&id=&lang=`: the reference only, never a title, text or picture; null when the id is not an inventory UUID, the site not a slug or the language not a two-letter code |
+| `myCollectionAddUrl(record, site, lang)` | `<my collection>#/<lang>/add?site=&id=`, the full UUID (a command, not a record's address): the reference only, never a title, text or picture; null when the id is not an inventory UUID, the site not a slug or the language not a two-letter code |
 | `useMyCollection()` | `{ enabled, url, addUrl(record, lang) }` for a component: `enabled` is `features.myCollection === true`, `addUrl` is null when it is off |
 
 ### `useDataPackage()` → data access (the only allowed way to read the data package)
@@ -690,19 +695,49 @@ own visible rule first: it reads the raw entity.
 
 ### Routing
 
-The convention, applied by the router every website shares:
+The convention is ADR 009 (inventory-app `docs/adr/009-site-addresses.md`),
+applied by the router every website shares:
 
-- hash history; every route named, in kebab-case;
-- a section is `/<section>`, a record `/<section>/:id` with the package id
-  (`/item/:id`, `/partner/:id`, `/theme/:id`); a sub-list is a path under
-  its parent (`/partner/:id/objects`);
-- the language, the page and every filter travel in the query, never in the
-  path: `?lang=fr`, `?page=2`, `?country=…`;
+- hash history, with the language as the first segment of every address:
+  `#/fr/item/ataifor-bowl-9fd48483`. The router's history
+  (`createLanguageHistory`) adds it to every address it writes and removes it
+  from every address it reads, so **routes, links and `legacyRoutes` are
+  declared without it**. `/` and an address without a code (or with one the
+  site doesn't offer) are negotiated and replaced; `?lang=xx` becomes
+  `/xx/`. A route whose first segment is two letters or a parameter is
+  refused;
+- every route named, in kebab-case;
+- a record is `/<singular section>/<ref>` (`/item/…`, `/partner/…`), a list the
+  plural, a list under a record a path under it (`/partner/<ref>/items`), a
+  search page's results `/<page>/results`;
+- **a record's reference** is `<slug>-<short id>`: the slug of its name in
+  the page's language, and the last 8 hexadecimal characters of its UUID
+  (the first ones of a UUIDv7, a record created in the panel, are its
+  creation time, shared by every record created in the same minute).
+  A route declares its reference params and the entity each names,
+  `meta: { refs: { id: 'items' } }` (`{ id: { entity, name: 'title' } }` when
+  the name is another translated field). The router then finds the record by
+  reference (a full UUID, the short id, any slug), replaces the address with
+  the canonical one, writes the canonical reference into every link to the
+  route, and hands a `props` function the full UUID. A view that reads the
+  route itself calls `routeRecordId(route, 'id')`;
+- the page and every filter travel in the query, never in the path, under one
+  name each: `QUERY_ALIASES` lists the old names the router reads and
+  replaces (`begin`/`start`/`since` → `from`, `end`/`until` → `to`,
+  `searchlanguage` → `searchlang`); a site adds its own with
+  `queryAliases` in its config, a route with `meta.queryAliases`. A filter
+  that names a record (`QUERY_REFS`) carries its short id, which
+  `useListQuery` reads back as the full UUID; a site (`queryRefs`) or a route
+  (`meta.queryRefs`) sets a filter to null to keep its full UUID;
+- an address of any site is built by `siteAddress({ site, path, query, lang })`
+  and nowhere else; `findHandBuiltAddresses` (`/testing`) fails on a
+  `${base}/#/…` or `'#/…'` written by hand;
 - a legacy URL shape is a `legacyRoutes` entry, which only ever redirects:
   `{ path, resolve(params, route) }`, `resolve` answering the canonical
   location (`{ name, params }` or a path) or nothing, which is the not-found
   page. It may be async, so a website can load the entity it maps a legacy
-  key through `backward_compatibility` with;
+  key through `backward_compatibility` with. A language the old address
+  carries goes in the location's query as `lang`;
 - an old address of the legacy site this one replaces, once its host points
   here, is a path the hash router never sees: see
   [Old addresses](#old-addresses-at-the-domain-switch);
@@ -716,10 +751,13 @@ The convention, applied by the router every website shares:
   the query of the same page changed, to the top otherwise. No shell and no
   view scrolls the window.
 
+A site's tests read routes without the prefix (`router.currentRoute.value.path`
+is `/item/…`); its addresses (`href`, `location.hash`) carry it.
+
 ```js
 export default {
   extraViews: [
-    { path: '/item/:id', name: 'item', component: () => import('./views/ItemSheet.vue'), meta: { entities: ['items'] } },
+    { path: '/item/:id', name: 'item', component: () => import('./views/ItemSheet.vue'), props: true, meta: { entities: ['items'], refs: { id: 'items' } } },
   ],
   legacyRoutes: [
     {

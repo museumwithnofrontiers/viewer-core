@@ -10,6 +10,9 @@ import { createViewer } from '../createViewer.js'
  */
 export async function mountSite(config, messages, hash = '#/') {
   window.location.hash = hash
+  // The browser reports the change of address a moment later; the router
+  // must not take that report for a navigation of the visitor's.
+  await new Promise((resolve) => setTimeout(resolve))
   const app = createViewer({ ...config, messages })
   const host = document.createElement('div')
   document.body.appendChild(host)
@@ -32,9 +35,10 @@ export function checkRoutes(config, { names = [], legacyPaths = [] } = {}) {
   const declaredNames = (config.extraViews ?? []).map((r) => r.name)
   const declaredLegacy = (config.legacyRoutes ?? []).map((r) => r.path)
 
-  // Check every route has a name.
+  // Check every route has a name; a redirect (an old address, ADR 009)
+  // renders nothing and needs none.
   for (let i = 0; i < (config.extraViews ?? []).length; i++) {
-    if (!config.extraViews[i].name) {
+    if (!config.extraViews[i].name && !config.extraViews[i].redirect) {
       problems.push(`Route ${i} has no name.`)
     }
   }
@@ -70,7 +74,8 @@ export function checkRoutes(config, { names = [], legacyPaths = [] } = {}) {
 export function checkSectionMeta(config) {
   const problems = []
 
-  for (const route of config.extraViews ?? []) {
+  // A redirect from an old address (ADR 009) renders nothing: no section.
+  for (const route of (config.extraViews ?? []).filter((r) => !r.redirect)) {
     if (typeof route.meta?.section !== 'string' || !route.meta.section.trim()) {
       problems.push(`Route "${route.name}" has no section metadata.`)
     }

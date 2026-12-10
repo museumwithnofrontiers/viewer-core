@@ -51,6 +51,26 @@ const noCode = {
   },
 }
 
+// A link inside this site, written in a text as its route (`[here](#/themes)`,
+// viewer-i18n's texts and the mini-sites' own), becomes the route's address in
+// the language the visitor reads (ADR 009): `#/en/themes`. addresses.js sets
+// the rewrite when it loads, so this module stays free of Vue: the exporters
+// load it through `legacy-addresses`, without Vue installed.
+let siteLinkAddress = null
+
+/** The rewrite of a `#/` link written in a text: the new address, or null to leave it. */
+export function setSiteLinkAddress(rewrite) {
+  siteLinkAddress = typeof rewrite === 'function' ? rewrite : null
+}
+
+const siteLinks = {
+  walkTokens(token) {
+    if (!siteLinkAddress || token.type !== 'link' || typeof token.href !== 'string' || !token.href.startsWith('#/')) return
+    const next = siteLinkAddress(token.href)
+    if (next) token.href = next
+  },
+}
+
 // `breaks` is the one difference, and it is a difference in the source rather
 // than in policy. A text in the dictionary is written as prose and wraps freely,
 // so a single newline means nothing. A record's field arrives from a database
@@ -58,8 +78,8 @@ const noCode = {
 // together.
 const prose = new Marked({ async: false, gfm: true, breaks: false })
 const record = new Marked({ async: false, gfm: true, breaks: true })
-prose.use(escaping, noCode)
-record.use(escaping, noCode)
+prose.use(escaping, noCode, siteLinks)
+record.use(escaping, noCode, siteLinks)
 
 // `blankLines` keeps the number of blank lines between two blocks. Legacy's
 // text pages were HTML, a blank line a `<br>`, and some put two blank lines
@@ -78,8 +98,8 @@ const blankLineSpacing = {
 }
 const proseLines = new Marked({ async: false, gfm: true, breaks: false })
 const recordLines = new Marked({ async: false, gfm: true, breaks: true })
-proseLines.use(escaping, noCode, blankLineSpacing)
-recordLines.use(escaping, noCode, blankLineSpacing)
+proseLines.use(escaping, noCode, siteLinks, blankLineSpacing)
+recordLines.use(escaping, noCode, siteLinks, blankLineSpacing)
 
 const pipeline = (breaks, blankLines = false) => {
   if (blankLines) return breaks ? recordLines : proseLines
@@ -167,8 +187,8 @@ function withGlossary(breaks, glossary) {
     } else {
       const withProse = new Marked({ async: false, gfm: true, breaks: false })
       const withRecord = new Marked({ async: false, gfm: true, breaks: true })
-      withProse.use(escaping, noCode, { extensions: [extension] })
-      withRecord.use(escaping, noCode, { extensions: [extension] })
+      withProse.use(escaping, noCode, siteLinks, { extensions: [extension] })
+      withRecord.use(escaping, noCode, siteLinks, { extensions: [extension] })
       entry = { prose: withProse, record: withRecord }
     }
     glossaryPipelines.set(key, entry)

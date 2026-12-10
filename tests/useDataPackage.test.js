@@ -16,7 +16,7 @@ describe('useDataPackage', () => {
     // composables' own fixtures (tests/dxa/).
     expect(entityNames).toEqual([
       'collections', 'countries', 'dynasties', 'exhibition', 'gallery', 'glossary',
-      'items', 'objects', 'partners', 'places', 'tags', 'things', 'timeline_events', 'timelines',
+      'items', 'objects', 'partners', 'places', 'tags', 'things', 'timeline_events', 'timelines', 'works',
     ])
   })
 

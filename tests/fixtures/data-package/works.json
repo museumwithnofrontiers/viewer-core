@@ -1,0 +1,6 @@
+[
+  { "id": "9fd48483-773e-56ef-a4ac-80ac9b4f89d0", "internal_name": "Ataifor 3", "languages": ["ar", "en", "fr"] },
+  { "id": "a80ae3b6-0e85-5e1b-93e6-f4552c3eac51", "internal_name": "Ataifor 2", "languages": ["ar", "en", "fr"] },
+  { "id": "5b0d2f8e-1c2a-5f3e-9a1b-2c3d4e5f6a7b", "internal_name": "Stove", "languages": ["en"] },
+  { "id": "5b0d2f8e-9999-5f3e-9a1b-2c3d4e5f6a7b", "internal_name": "Stove too", "languages": ["en"] }
+]

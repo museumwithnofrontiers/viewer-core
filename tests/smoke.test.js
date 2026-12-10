@@ -52,6 +52,11 @@ describe('checkRoutes', () => {
     expect(problems).toContainEqual(expect.stringMatching(/Route.*has no name/))
   })
 
+  it('needs no name for a redirect from an old address', () => {
+    const withRedirect = { ...config, extraViews: [...(config.extraViews ?? []), { path: '/old', redirect: '/' }] }
+    expect(checkRoutes(withRedirect)).toEqual([])
+  })
+
   it('detects catch-all routes', () => {
     const badConfig = {
       ...config,
@@ -76,6 +81,11 @@ describe('checkRoutes', () => {
 })
 
 describe('checkSectionMeta', () => {
+  it('asks no section of a redirect from an old address', () => {
+    const withRedirect = { ...config, extraViews: [...(config.extraViews ?? []), { path: '/old', redirect: '/' }] }
+    expect(checkSectionMeta(withRedirect)).toEqual(checkSectionMeta(config))
+  })
+
   it('returns no problems when all routes have section metadata', () => {
     const problems = checkSectionMeta(config)
     expect(problems).toEqual([])

@@ -89,7 +89,7 @@ describe('timelineLinkFor', () => {
   it('points at the timeline results for the record’s country and dates', () => {
     expect(timelineLinkFor({ country_id: 'c-eg', start_date: 900, end_date: 950 })).toEqual({
       name: 'timeline-results',
-      query: { country: 'c-eg', begin: '900', end: '950' },
+      query: { country: 'c-eg', from: '900', to: '950' },
     })
   })
 

@@ -82,7 +82,7 @@ export function useGalleryItemDetail(data, timeline) {
       events: (country) => findEvents({ country, begin: from, end: to }),
       range: [from, to],
       era: (year) => eraLabel(year, withEraWords(ctx.t, GALLERY_ERA_WORDS)),
-      searchTo: (country, [begin, end]) => ({ name: 'timeline-results', query: { country, begin, end } }),
+      searchTo: (country, [begin, end]) => ({ name: 'timeline-results', query: { country, from: begin, to: end } }),
     }
   }
 

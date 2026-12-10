@@ -1,5 +1,6 @@
 import { computed, reactive, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { queryValue, resolveQueryRef } from '../router/queryNames.js'
 
 // The state of a list page lives in the URL, and the URL is what a visitor
 // shares, bookmarks and comes back to through history. Every results page of
@@ -14,6 +15,10 @@ import { useRoute, useRouter } from 'vue-router'
 // is 1; a filter change is a new place in history (`push`), a page change
 // replaces the current one (`replace`), and either navigates on the route the
 // page is already on, by name, so no view writes a path.
+//
+// A filter that names a record travels as its short id (ADR 009, B3) and
+// reads as its full UUID: `filters.partner` holds the UUID a control's
+// options carry, the address `?partner=7712e497`.
 
 const PAGE = 'page'
 
@@ -46,7 +51,7 @@ export function useListQuery({ keys = [], page = true } = {}) {
   const filters = reactive(Object.fromEntries(keys.map((key) => [key, ''])))
 
   function readFromRoute() {
-    for (const key of keys) filters[key] = String(firstValue(route.query[key]))
+    for (const key of keys) filters[key] = String(resolveQueryRef(key, firstValue(route.query[key])))
   }
   readFromRoute()
   // The route changing under the page — back, forward, a link to the same
@@ -66,7 +71,7 @@ export function useListQuery({ keys = [], page = true } = {}) {
 
   function ownQuery() {
     const out = {}
-    for (const key of keys) if (filters[key] !== '') out[key] = filters[key]
+    for (const key of keys) if (filters[key] !== '') out[key] = queryValue(filters[key])
     return out
   }
 

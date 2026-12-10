@@ -109,8 +109,8 @@ export function useExhibitionTimeline(data, collection, config = {}) {
   /** The member items overlapping a country and period, for the gallery link. */
   function galleryItems({ filters }) {
     const countryId = countryIdForCode(filters.country)
-    const from = filters.begin ? Number(filters.begin) : null
-    const to = filters.end ? Number(filters.end) : null
+    const from = filters.from ? Number(filters.from) : null
+    const to = filters.to ? Number(filters.to) : null
     return items.value.filter((i) => {
       if (countryId && i.country_id !== countryId) return false
       const itemStart = i.start_date
@@ -128,8 +128,8 @@ export function useExhibitionTimeline(data, collection, config = {}) {
     countryIdForCode,
     tr: eventsTr,
     controls: usesLocalTimeline.value
-      ? [{ key: 'begin', options: yearOptions }, { key: 'end', options: yearOptions }]
-      : [{ key: 'country' }, { key: 'begin', options: yearOptions }, { key: 'end', options: yearOptions }],
+      ? [{ key: 'from', options: yearOptions }, { key: 'to', options: yearOptions }]
+      : [{ key: 'country' }, { key: 'from', options: yearOptions }, { key: 'to', options: yearOptions }],
     route: 'timeline-results',
     gallery: { route: 'timeline-gallery', items: galleryItems },
   }))
@@ -138,19 +138,19 @@ export function useExhibitionTimeline(data, collection, config = {}) {
   //
   // `CatalogueResultsView` over the same country/period join `galleryItems`
   // counts for the "See Gallery" link above — the query keys are the
-  // results spec's own `begin`/`end` (viewer-layout's `TimelineResultsView`
-  // renders those controls by that name, not `start`/`end`), so the legacy
+  // results spec's own `from`/`to` (viewer-layout's `TimelineResultsView`
+  // renders those controls by that name, ADR 009), so the legacy
   // `/timeline-gallery/:country/:start/:end/:page` redirect is renamed to
   // match on the way in.
   const timelineGallerySpec = {
     entity: 'items',
-    keys: ['country', 'begin', 'end'],
+    keys: ['country', 'from', 'to'],
     scope: (item, filters) => {
       if (!Number.isFinite(item.start_date)) return false
       const countryId = countryIdForCode(filters.country)
       return !countryId || item.country_id === countryId
     },
-    dates: { mode: 'overlap', begin: 'begin', end: 'end' },
+    dates: { mode: 'overlap', begin: 'from', end: 'to' },
     sort: { undated: 'first' },
     pageSize: PAGE_SIZE,
     variant: 'grid',
