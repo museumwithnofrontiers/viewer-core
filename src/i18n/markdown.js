@@ -51,9 +51,10 @@ const noCode = {
   },
 }
 
-// A link inside this site, written in a text as its route (`[here](#/themes)`,
-// viewer-i18n's texts and the mini-sites' own), becomes the route's address in
-// the language the visitor reads (ADR 009): `#/en/themes`. addresses.js sets
+// A link to a page of the sites, written in a text as its route
+// (`[here](#/themes)`, viewer-i18n's texts and the mini-sites' own) or as a
+// site's full address, becomes the address in the language the visitor reads
+// (ADR 009): `#/en/themes`. addresses.js sets
 // the rewrite when it loads, so this module stays free of Vue: the exporters
 // load it through `legacy-addresses`, without Vue installed.
 let siteLinkAddress = null
@@ -65,7 +66,7 @@ export function setSiteLinkAddress(rewrite) {
 
 const siteLinks = {
   walkTokens(token) {
-    if (!siteLinkAddress || token.type !== 'link' || typeof token.href !== 'string' || !token.href.startsWith('#/')) return
+    if (!siteLinkAddress || token.type !== 'link' || typeof token.href !== 'string' || !token.href.includes('#/')) return
     const next = siteLinkAddress(token.href)
     if (next) token.href = next
   },

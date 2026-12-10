@@ -1,5 +1,6 @@
 import { shallowRef } from 'vue'
 import { buildAddress, LANGUAGE, NEW_SITES_PARENT, SITE_SLUG, trimSlashes } from './addressCore.js'
+import { isUuid, shortId } from './router/refs.js'
 import { setSiteLinkAddress } from './i18n/markdown.js'
 import { useSiteConfig } from './siteConfig.js'
 
@@ -102,12 +103,67 @@ export function parseSiteAddress(address) {
   return { base, lang: match ? match[1] : null, path: rest.startsWith('/') ? rest : `/${rest}` }
 }
 
-// A text's link to a page of this site (`[here](#/themes)`) is written in
-// the language the visitor reads; one that names its language keeps it, one
-// to another site is not touched. Without a router (`setAddressLanguage`
-// never called) it is left as written. The language is a ref, so a text
-// re-renders when the visitor switches.
+// Whether `base` (an address's part before `#`) is one of the sites: this
+// one, or a site served one segment under NEW_SITES_PARENT or under this
+// site's own parent. Empty is this site, relative to the page.
+function isSitesBase(base, config) {
+  const root = trimSlashes(String(base ?? '').replace(/\/index\.html$/, ''))
+  if (!root) return true
+  const origin = siteOrigin(config)
+  if (origin && root === origin) return true
+  const parents = [NEW_SITES_PARENT]
+  if (origin && origin.includes('/', origin.indexOf('//') + 2)) parents.push(origin.slice(0, origin.lastIndexOf('/')))
+  return parents.some((parent) => root.startsWith(`${parent}/`) && SITE_SLUG.test(root.slice(parent.length + 1)))
+}
+
+/**
+ * A link to a page of one of the sites, as ADR 009 writes it: the visitor's
+ * language as its first segment when it names none (an old `?lang=` becomes it), and a
+ * record named by its short id where the route names it by its full UUID
+ * (`/item/<uuid>` → `/item/<short id>`). The link to a site's bare address
+ * gets the language too. The query and the rest are left as written; so is
+ * any other link (another host, `mailto:`, an anchor in the page), and the
+ * language when none is known (`setAddressLanguage` never called).
+ *
+ * For the links a site does not build itself: a data package's `url`s and
+ * `item_url`s, a text's links, a configuration's. In a computed or a
+ * template it follows the visitor's language.
+ *
+ *   siteLink('https://museumwithnofrontiers.github.io/carpets/#/item/5759d9cd-8272-5ef6-8d47-591a7af392bc')
+ *   // → 'https://museumwithnofrontiers.github.io/carpets/#/fr/item/7af392bc'
+ */
+export function siteLink(href, { lang = currentLanguage.value } = {}, config = useSiteConfig()) {
+  if (typeof href !== 'string') return href
+  const at = href.indexOf('#/')
+  if (at < 0 || !isSitesBase(href.slice(0, at), config)) return href
+  const route = href.slice(at + 1)
+  const end = route.search(/[?#]/)
+  const path = end < 0 ? route : route.slice(0, end)
+  const rest = end < 0 ? '' : route.slice(end)
+  const shortened = path
+    .split('/')
+    .map((segment) => (isUuid(segment) ? shortId(segment) : segment))
+    .join('/')
+  if (/^\/[a-z]{2}(?=\/|$)/.test(shortened)) return `${href.slice(0, at)}#${shortened}${rest}`
+  // An old `?lang=xx` becomes the prefix (ADR 009, D 4); the rest of the query stays as written.
+  const hashAt = rest.indexOf('#')
+  const search = hashAt < 0 ? rest : rest.slice(0, hashAt)
+  const params = search.replace(/^\?/, '').split('&').filter(Boolean)
+  const asked = params.map((p) => /^lang=([a-z]{2})$/i.exec(p)?.[1]?.toLowerCase()).find(Boolean)
+  const kept = asked ? params.filter((p) => !/^lang=/i.test(p)) : params
+  const wanted = asked ?? lang
+  const prefix = LANGUAGE.test(String(wanted ?? '')) ? `/${wanted}` : ''
+  const query = kept.length ? `?${kept.join('&')}` : ''
+  return `${href.slice(0, at)}#${prefix}${shortened}${query}${hashAt < 0 ? '' : rest.slice(hashAt)}`
+}
+
+// A text's link to a page of one of the sites (`[here](#/themes)`, or a
+// sibling's full address) is written in the language the visitor reads, its
+// record by short id (siteLink); one that names its language keeps it.
+// Without a router (`setAddressLanguage` never called) only a full UUID is
+// shortened. The language is a ref, so a text re-renders when the visitor
+// switches.
 setSiteLinkAddress((href) => {
-  const address = parseSiteAddress(href)
-  return address && !address.base && !address.lang ? localAddress({ path: address.path }) : null
+  const next = siteLink(href)
+  return next !== href ? next : null
 })

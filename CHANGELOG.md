@@ -1,3 +1,15 @@
+## 5.1.0 (2026-12-10)
+
+Found by the address crawl of every site (inventory-app M19 R3, #3063): the links a site does not build itself carried no language, and some named their record by its full UUID.
+
+### Added
+
+- **`siteLink(href)`**: a link to a page of one of the sites as ADR 009 writes it. It gives the link the visitor's language when it names none (an old `?lang=` becomes the prefix) and names the record by its short id where the route has its full UUID (`/item/<uuid>` → `/item/<short id>`). The query is left as written. Any other link is returned as it is: another host, `mailto:`, or an anchor in the page. For a data package's `url` and `item_url`, a configuration's link and a text's link. In a template or a computed it follows the visitor's language.
+
+### Changed
+
+- **A text's link to another of the sites** (`[Collection](https://museumwithnofrontiers.github.io/carpets/#/collection)`) gets the same treatment as one written as a route (`#/themes`): the visitor's language and the record's short id (`siteLink`). Before, only the route form was rewritten.
+
 ## 5.0.0 (2026-12-10)
 
 M19, readable addresses on every site (inventory-app ADR 009, milestone #27): one address grammar, readable record references and the language in the path. A major version: every address a site writes changes, and the old ones redirect.

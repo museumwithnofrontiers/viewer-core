@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { buildAddress, localAddress, parseSiteAddress, setAddressLanguage, siteAddress, siteBase } from '../src/addresses.js'
+import { buildAddress, localAddress, parseSiteAddress, setAddressLanguage, siteAddress, siteBase, siteLink } from '../src/addresses.js'
 import { findHandBuiltAddresses } from '../src/testing/index.js'
 import { legacyAddressUrl } from '../src/legacyAddresses.js'
 
@@ -78,5 +78,52 @@ describe('findHandBuiltAddresses', () => {
   it('finds none in viewer-core itself', async () => {
     const sources = import.meta.glob('../src/**/*.{js,vue}', { query: '?raw', import: 'default', eager: true })
     expect(findHandBuiltAddresses(sources)).toEqual([])
+  })
+})
+
+// ADR 009: a link to one of the sites that the site does not build itself (a
+// data package's url, a text's link) carries the visitor's language and names
+// its record by short id.
+describe('siteLink', () => {
+  const GH = 'https://museumwithnofrontiers.github.io'
+  const UUID = '5759d9cd-8272-5ef6-8d47-591a7af392bc'
+
+  it("gives a link to another site the visitor's language and the record's short id", () => {
+    setAddressLanguage('fr')
+    expect(siteLink(`${GH}/carpets/#/item/${UUID}`, {}, site)).toBe(`${GH}/carpets/#/fr/item/7af392bc`)
+    expect(siteLink(`${GH}/publications/#/publication/${UUID}/en`, {}, site)).toBe(`${GH}/publications/#/fr/publication/7af392bc/en`)
+    expect(siteLink(`${GH}/baroqueart/#/exhibitions`, {}, site)).toBe(`${GH}/baroqueart/#/fr/exhibitions`)
+    expect(siteLink(`${GH}/galleries/#/`, {}, site)).toBe(`${GH}/galleries/#/fr/`)
+    expect(siteLink(`${GH}/galleries/index.html#/galleries`, {}, site)).toBe(`${GH}/galleries/index.html#/fr/galleries`)
+  })
+
+  it('gives a link inside the site the language too', () => {
+    setAddressLanguage('ar')
+    expect(siteLink('#/about', {}, site)).toBe('#/ar/about')
+    expect(siteLink(`${GH}/islamicart/#/partners`, {}, site)).toBe(`${GH}/islamicart/#/ar/partners`)
+  })
+
+  it('keeps a language the link names, and moves an old ?lang= into the prefix', () => {
+    setAddressLanguage('fr')
+    expect(siteLink(`${GH}/carpets/#/de/item/${UUID}?tab=a`, {}, site)).toBe(`${GH}/carpets/#/de/item/7af392bc?tab=a`)
+    expect(siteLink(`${GH}/travels/#/trail/62d75351?tab=its&lang=en`, {}, site)).toBe(`${GH}/travels/#/en/trail/62d75351?tab=its`)
+    expect(siteLink('#/themes?lang=it', {}, site)).toBe('#/it/themes')
+  })
+
+  it('leaves the query as written: a filter is the target site\'s to read', () => {
+    setAddressLanguage('fr')
+    expect(siteLink(`${GH}/search/#/?partner=${UUID}&q=a+b`, {}, site)).toBe(`${GH}/search/#/fr/?partner=${UUID}&q=a+b`)
+    expect(siteLink(`${GH}/my-collection/#/add?site=islamicart&id=${UUID}`, {}, site)).toBe(`${GH}/my-collection/#/fr/add?site=islamicart&id=${UUID}`)
+  })
+
+  it('leaves alone any other link, and the language when none is known', () => {
+    setAddressLanguage('fr')
+    for (const href of ['https://www.museumwnf.org/about', 'https://example.org/islamicart/#/item/x', '#mwnf-content', 'mailto:a@b.c', `${GH}/`, '']) {
+      expect(siteLink(href, {}, site)).toBe(href)
+    }
+    expect(siteLink(null, {}, site)).toBeNull()
+    setAddressLanguage(null)
+    expect(siteLink(`${GH}/carpets/#/item/${UUID}`, {}, site)).toBe(`${GH}/carpets/#/item/7af392bc`)
+    expect(siteLink(`${GH}/carpets/#/item/${UUID}`, { lang: 'it' }, site)).toBe(`${GH}/carpets/#/it/item/7af392bc`)
   })
 })

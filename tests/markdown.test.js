@@ -172,7 +172,10 @@ describe('a link to a page of this site', () => {
       // One that names its language keeps it; an old ?lang= becomes the prefix.
       expect(renderInline('[Themes](#/de/themes)')).toContain('href="#/de/themes"')
       expect(renderInline('[Themes](#/themes?lang=it)')).toContain('href="#/it/themes"')
-      // Another site's address is left alone.
+      // A link to another of the sites carries it too; any other address is left alone.
+      expect(renderInline('[Collection](https://museumwithnofrontiers.github.io/carpets/#/collection)')).toContain(
+        'href="https://museumwithnofrontiers.github.io/carpets/#/fr/collection"',
+      )
       expect(renderInline('[Islamic Art](https://example.org/islamicart/#/item/x)')).toContain('href="https://example.org/islamicart/#/item/x"')
     } finally {
       setAddressLanguage(null)
