@@ -1,3 +1,11 @@
+## 5.2.0 (2026-12-11)
+
+For a site that keeps its data files in its own repository (inventory-app M18, #3034: the global search, whose files no longer come from an npm package).
+
+### Added
+
+- **`defineViewerConfig({ dataDir })`**: the `@inventory-data` alias points to a folder of the site, resolved against `root` (default `process.cwd()`), instead of `node_modules/<dataPackage>`. Exactly one of `dataPackage` and `dataDir` is given; neither, or both, throws a `TypeError` that says so. Before, a missing `dataPackage` failed inside `path.join`.
+
 ## 5.1.0 (2026-12-10)
 
 Found by the address crawl of every site (inventory-app M19 R3, #3063): the links a site does not build itself carried no language, and some named their record by its full UUID.

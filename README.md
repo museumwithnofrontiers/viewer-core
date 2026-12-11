@@ -57,11 +57,16 @@ export default defineConfig({
 })
 ```
 
+A site whose data files are committed in its own repository rather than
+installed from a package gives the folder instead, resolved against `root`
+(default `process.cwd()`): `defineViewerConfig({ dataDir: 'data', plugins: [vue()] })`.
+Exactly one of `dataPackage` and `dataDir` is given; anything else throws.
+
 The `defineViewerConfig` helper returns a Vite config object with the shared settings all websites use:
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| `resolve.alias['@inventory-data']` | path to the installed `@museumwnf/<dataset>-data` | `useDataPackage` reads all JSON (entities and `translations/`) through this alias |
+| `resolve.alias['@inventory-data']` | path to the installed `@museumwnf/<dataset>-data`, or to `dataDir` | `useDataPackage` reads all JSON (entities and `translations/`) through this alias |
 | `optimizeDeps.exclude` | `['@museumwnf/viewer-core']` | the package ships `.vue` source; esbuild pre-bundling cannot parse it |
 | plugin | supplied via `plugins` parameter | compiles the shipped `.vue` views |
 
@@ -141,7 +146,7 @@ What a website's `main.js` still writes, and why it cannot move here:
 
 | Key | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `datasetPackage` | string | yes | name of the data package, e.g. `@museumwnf/<dataset>-data` (informational) |
+| `datasetPackage` | string | no | name of the data package, e.g. `@museumwnf/<dataset>-data` (informational; nothing reads it, and a site using `dataDir` leaves it out) |
 | `siteName` | string | yes | shown on the Home view |
 | `languages` | string[] | no | the languages the website offers, from [`offeredLanguages()`](#which-languages-a-website-offers); defaults to the manifest's `languages` |
 | `features.entities` | string[] | no | entity names getting list + detail routes (`/<entity>`, `/<entity>/:id`) |

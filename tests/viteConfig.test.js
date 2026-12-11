@@ -127,6 +127,51 @@ describe('defineViewerConfig', () => {
       }
     })
   })
+
+  describe('a data folder of the site (dataDir)', () => {
+    it('points the alias at the folder, resolved against root', () => {
+      const root = path.resolve('/site')
+      const config = defineViewerConfig({ dataDir: 'data', root })
+
+      expect(config.resolve.alias['@inventory-data']).toBe(path.join(root, 'data'))
+    })
+
+    it('resolves against process.cwd() by default', () => {
+      const config = defineViewerConfig({ dataDir: 'data' })
+
+      expect(config.resolve.alias['@inventory-data']).toBe(path.resolve(process.cwd(), 'data'))
+    })
+
+    it('keeps an absolute folder as it is', () => {
+      const folder = path.resolve('/elsewhere/data')
+      const config = defineViewerConfig({ dataDir: folder, root: path.resolve('/site') })
+
+      expect(config.resolve.alias['@inventory-data']).toBe(folder)
+    })
+
+    it('returns the rest of the shared config unchanged', () => {
+      const fromFolder = defineViewerConfig({ dataDir: 'data', plugins: ['vue'] })
+      const fromPackage = defineViewerConfig({ dataPackage: '@museumwnf/test-data', plugins: ['vue'] })
+
+      expect(fromFolder.plugins).toEqual(fromPackage.plugins)
+      expect(fromFolder.optimizeDeps).toEqual(fromPackage.optimizeDeps)
+      expect(fromFolder.test).toEqual(fromPackage.test)
+    })
+  })
+
+  describe('the data source', () => {
+    const message = /exactly one of `dataPackage`.*or `dataDir`/
+
+    it('is required', () => {
+      expect(() => defineViewerConfig()).toThrow(TypeError)
+      expect(() => defineViewerConfig({})).toThrow(message)
+      expect(() => defineViewerConfig({ dataPackage: '', dataDir: '  ' })).toThrow(message)
+    })
+
+    it('is either a package or a folder, never both', () => {
+      expect(() => defineViewerConfig({ dataPackage: '@museumwnf/test-data', dataDir: 'data' })).toThrow(message)
+    })
+  })
 })
 
 describe('the 404 page', () => {
