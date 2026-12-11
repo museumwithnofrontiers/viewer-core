@@ -912,10 +912,14 @@ notice text also ships in this package as `LICENSE.md`.
 ## Release procedure
 
 1. Merge to `main` via PR (CI: tests + a downstream build of every website).
-2. Create a GitHub release with tag `vX.Y.Z` — CI publishes to npmjs through
-   trusted publishing; never publish from a laptop.
+2. In the Actions tab, "Run workflow" on **Release** with the version `X.Y.Z`
+   that `package.json` and `CHANGELOG.md` on `main` hold. It checks both, creates
+   the tag `vX.Y.Z` and the GitHub Release (with that CHANGELOG section as its
+   notes), publishes to npmjs through trusted publishing, then propagates the
+   version to the websites. Publishing a GitHub Release by hand does the same.
+   Never publish from a laptop.
 3. Semver rules: **patch** = fix; **minor** = backward-compatible addition; **major** = breaking change (breaking = any change requiring an edit in a consuming website).
 
-Websites receive a release through the platform's propagation run — see
+Websites receive a release through the propagation that follows it — see
 [MAINTENANCE.md](https://github.com/museumwithnofrontiers/viewer-workflows/blob/main/MAINTENANCE.md)
 in `viewer-workflows`.
