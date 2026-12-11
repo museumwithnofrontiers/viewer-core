@@ -1,18 +1,88 @@
 name: Release
 
+# Two ways to release vX.Y.Z (inventory-app M20 Story 5):
+#   - "Run workflow" with the version: the job `tag` checks it against
+#     package.json and CHANGELOG.md on main, then creates the tag and the
+#     GitHub Release with that CHANGELOG section as its notes. A Release made
+#     with the workflow token starts no second run of this workflow;
+#   - publishing a GitHub Release by hand, as before.
+# Either way, package-release.yml publishes the tag to npmjs, then
+# propagate.yml opens one pull request per website (organisation secrets
+# PROPAGATION_APP_ID and PROPAGATION_APP_KEY, passed with `secrets: inherit`).
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'The version to release (X.Y.Z), as package.json and CHANGELOG.md on main hold it'
+        required: true
+        type: string
 
 # id-token: write is required at the caller level: a reusable workflow's
 # permissions are capped by what the caller grants, and npm trusted
 # publishing exchanges this run's OIDC token for a short-lived npm
 # publish credential — see package-release.yml in viewer-workflows for
-# the full explanation.
+# the full explanation. The trusted publisher on npmjs.com names this file,
+# release.yml: the publish runs in it whichever way the release started.
 permissions:
   contents: read
   id-token: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
+  tag:
+    name: Create the tag and the GitHub Release
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the version against main
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$GITHUB_REF" == refs/heads/main ]] || { echo "::error::Run it from main, not ${GITHUB_REF}"; exit 1; }
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::'${VERSION}' is not X.Y.Z"; exit 1; }
+          held="$(node -p 'require("./package.json").version')"
+          [[ "$held" == "$VERSION" ]] || { echo "::error::package.json on main holds ${held}, not ${VERSION}: merge the pull request that bumps it first"; exit 1; }
+          awk -v v="$VERSION" '
+            index($0, "## " v) == 1 && (length($0) == length(v) + 3 || substr($0, length(v) + 4, 1) == " ") { found = 1; next }
+            found && /^## / { exit }
+            found { print }' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "::error::CHANGELOG.md has no section '## ${VERSION}'"; exit 1; }
+          if git ls-remote --exit-code --tags origin "refs/tags/v${VERSION}" >/dev/null; then
+            echo "::error::The tag v${VERSION} exists already: tags are immutable"; exit 1
+          fi
+      - name: Create the tag and the Release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh release create "v${VERSION}" --target "$GITHUB_SHA" --title "v${VERSION}" --notes-file notes.md
+          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
+
   publish:
-    uses: museumwithnofrontiers/viewer-workflows/.github/workflows/package-release.yml@v1.14.0
+    needs: tag
+    if: ${{ !cancelled() && (needs.tag.result == 'success' || needs.tag.result == 'skipped') }}
+    uses: museumwithnofrontiers/viewer-workflows/.github/workflows/package-release.yml@v1.16.0
+    with:
+      tag: ${{ needs.tag.outputs.tag }}
+
+  propagate:
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    permissions:
+      contents: read
+    uses: museumwithnofrontiers/viewer-workflows/.github/workflows/propagate.yml@v1.16.0
+    with:
+      expect: ${{ needs.publish.outputs.package }}@${{ needs.publish.outputs.version }}
+      tools_ref: v1.16.0
+    secrets: inherit
