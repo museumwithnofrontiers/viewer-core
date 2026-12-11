@@ -7,6 +7,9 @@ import path from 'node:path'
  * the viewer packages, `testTimeout`, and the test environment.
  *
  * `dataPackage` is the npm package name, e.g. `'@museumwnf/islamicart-data'`.
+ * `dataDir` is a folder of the site's own repository holding the data files
+ * instead, e.g. `'data'`, resolved against `root`. Give exactly one of
+ * `dataPackage` and `dataDir`.
  * `inline` is an optional array of extra packages to inline in tests, beyond
  * the required `'@museumwnf/viewer-core'` and `'@museumwnf/viewer-layout'`.
  * `plugins` is an optional array of Vite plugins (e.g. `@vitejs/plugin-vue`),
@@ -19,20 +22,19 @@ import path from 'node:path'
  */
 export function defineViewerConfig({
   dataPackage,
+  dataDir,
   inline = [],
   plugins = [],
   notFoundPage = false,
   root = process.cwd(),
 } = {}) {
+  const inventoryData = dataFolder({ dataPackage, dataDir, root })
   return {
     plugins: notFoundPage ? [...plugins, notFoundPagePlugin()] : plugins,
     resolve: {
       alias: {
         // viewer-core reads every JSON of the data package through this alias.
-        // Resolve against the caller's project root, not this file's installed
-        // location: import.meta.url is the package's own path inside node_modules,
-        // not the site's project root where its node_modules actually exists.
-        '@inventory-data': path.join(root, 'node_modules', dataPackage),
+        '@inventory-data': inventoryData,
       },
     },
     optimizeDeps: {
@@ -76,6 +78,24 @@ export function defineViewerConfig({
       },
     },
   }
+}
+
+/**
+ * The folder `@inventory-data` points to: the installed data package, or a
+ * folder of the site's repository (`dataDir`). Both resolve against the
+ * caller's project root, not this file's installed location: import.meta.url
+ * is the package's own path inside node_modules, not the site's project root
+ * where its node_modules and its files are.
+ */
+function dataFolder({ dataPackage, dataDir, root }) {
+  const given = (value) => typeof value === 'string' && value.trim() !== ''
+  if (given(dataPackage) === given(dataDir)) {
+    throw new TypeError(
+      'defineViewerConfig: give exactly one of `dataPackage` (the name of an installed data package) '
+        + 'or `dataDir` (a folder of the site, relative to `root`)',
+    )
+  }
+  return given(dataDir) ? path.resolve(root, dataDir) : path.join(root, 'node_modules', dataPackage)
 }
 
 /** The build's `404.html`, a copy of its `index.html` (`notFoundPage`). */
